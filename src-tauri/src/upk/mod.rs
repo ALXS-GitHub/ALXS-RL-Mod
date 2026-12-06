@@ -18,6 +18,7 @@ pub mod package;
 pub mod props;
 pub mod reader;
 pub mod recolor;
+pub mod repoint;
 pub mod rename;
 pub mod skeletal_mesh;
 pub mod static_mesh;

@@ -7,6 +7,7 @@ use serde::{Deserialize, Serialize};
 use tauri::AppHandle;
 
 use crate::base::{config, fsx, paths, AppError, AppResult};
+use crate::decals::cross_body;
 use crate::decals::import;
 use crate::decals::library::{self, LibraryRoot};
 use crate::decals::pipeline::{self, MASK_TFC_CUSTOM};
@@ -264,8 +265,14 @@ pub fn apply(app: &AppHandle, req: &DecalApplyRequest) -> AppResult<DecalStatus>
         (true, Some(hybrid), Some(art_path)) => {
             let mask = pipeline::load_mask(Path::new(mask_path()?))?;
             let art = pipeline::load_mask(Path::new(art_path))?;
+            let mut donor_bytes = read_donor(hybrid.file)?;
+            if let Some(retarget) = hybrid.retarget {
+                let r = cross_body::retarget(donor_bytes, &ring, retarget, donor.body_id)?;
+                tracing::info!(moved = r.report.moved.len(), renamed = ?r.report.renamed_exports, body = donor.body_name, "cross-body donor");
+                donor_bytes = r.package;
+            }
             let swap = pipeline::build_hybrid(
-                read_donor(hybrid.file)?,
+                donor_bytes,
                 &ring,
                 target_key,
                 &targets::hybrid_renames(hybrid, target),

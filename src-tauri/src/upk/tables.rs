@@ -154,6 +154,48 @@ pub fn name_ref_offsets(region: &HeaderRegion, summary: &PackageSummary) -> UpkR
     Ok(out)
 }
 
+/// Offsets (inside `region.plain`) of every import entry and every export
+/// entry, in table order. Strict, like [`name_ref_offsets`].
+///
+/// Import entry: class package `@0`, class name `@8`, outer `@16`, object
+/// name `@20` (FNames are `i32 index · i32 number`). Export entry: class
+/// `@0`, super `@4`, outer `@8`, object name `@12`.
+pub fn entry_offsets(
+    region: &HeaderRegion,
+    summary: &PackageSummary,
+) -> UpkResult<(Vec<usize>, Vec<usize>)> {
+    let mut imports = Vec::with_capacity(summary.import_count);
+    if summary.import_count > 0 {
+        let start = region
+            .rel(summary.import_offset)
+            .ok_or(UpkError::Truncated("import table"))?;
+        for i in 0..summary.import_count {
+            let entry = start + i * IMPORT_SIZE;
+            if entry + IMPORT_SIZE > region.plain.len() {
+                return Err(UpkError::Truncated("import table"));
+            }
+            imports.push(entry);
+        }
+    }
+    let mut exports = Vec::with_capacity(summary.export_count);
+    if summary.export_count > 0 {
+        let start = region
+            .rel(summary.export_offset)
+            .ok_or(UpkError::Truncated("export table"))?;
+        let mut r = Reader::at(&region.plain, start);
+        for _ in 0..summary.export_count {
+            exports.push(r.pos());
+            r.skip(EXPORT_FIXED - 4, "export table")?;
+            let net_count = r.i32("export table")?;
+            if !(0..=65_536).contains(&net_count) {
+                return Err(UpkError::Format("bad net object count".into()));
+            }
+            r.skip(net_count as usize * 4 + 16 + 4, "export table")?;
+        }
+    }
+    Ok((imports, exports))
+}
+
 /// Class name of an export (`class_index` < 0 → import, > 0 → export, 0 → UClass).
 pub fn class_name<'a>(export: &Export, imports: &'a [Import], exports: &'a [Export]) -> &'a str {
     match export.class_index {
