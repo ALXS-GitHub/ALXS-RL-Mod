@@ -26,7 +26,12 @@ Releases are always the **public edition**: never set `ALXS_EDITION` nor the
 2. Tag and push: `git tag vX.Y.Z && git push origin main vX.Y.Z`.
 3. The workflow builds the NSIS installer, signs the update and creates a **draft**
    release with `latest.json`.
-4. Edit the draft notes (they show in the app's update dialog), then **Publish**.
+4. Edit the draft notes (GitHub page, markdown). The app's update dialog does **not**
+   read them: it shows `notes` from `latest.json`, which the workflow fills with its
+   generic `releaseBody`. Download `latest.json`, put a short **plain-text** version
+   of the notes in `notes` (the dialog does not render markdown), and re-upload it
+   (`gh release upload vX.Y.Z latest.json --clobber`; the signature covers the
+   installer, not this file). Then **Publish**.
    Installed apps pick it up on their next start (or *Settings → About → Check for updates*).
 
 ## Website
