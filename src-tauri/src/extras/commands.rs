@@ -4,7 +4,7 @@ use tauri::AppHandle;
 
 use crate::base::error::{AppError, AppResult};
 use crate::extras::launch::LaunchResult;
-use crate::extras::{bakkes, launch, replays};
+use crate::extras::{bakkes, launch};
 use crate::game::{install, watcher};
 
 /// Starts the game. With EAC it goes through the store launcher; it is
@@ -26,13 +26,6 @@ pub fn launch_game(app: AppHandle, with_eac: bool) -> AppResult<LaunchResult> {
     }
     let rl = install::current_install(&app)?;
     launch::launch(&app, &rl, with_eac)
-}
-
-#[tauri::command]
-pub async fn replays_list() -> AppResult<replays::ReplayList> {
-    tauri::async_runtime::spawn_blocking(replays::list)
-        .await
-        .map_err(|e| AppError::Internal(e.to_string()))?
 }
 
 #[tauri::command]
