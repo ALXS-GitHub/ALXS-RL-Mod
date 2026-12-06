@@ -59,6 +59,7 @@ src-tauri/
   src/palette/           colour palette (dynamic TAGame.upk patch via mods/)
   src/decals/            custom decals (AlphaConsole-style packs: paintable, hybrid, universal)
   src/ball/              custom ball texture (standard ball, AlphaConsole BallTextures packs)
+  src/editor/            sticker & ball editor: editable targets, projects, export to the decal/ball libraries
   src/maps/              map library, sources, Labs arena swap, offline sessions
   src/market/            marketplace: AlphaConsole + RL-Designer decal/ball packs → libraries
   src/stats/             Stats API (ini + websocket), session tracker, overlay, hooks
@@ -81,6 +82,7 @@ src-tauri/
 | `presets/` | presets | one JSON per preset |
 | `palettes/` | palette | user palettes + active state |
 | `decals/` | decals | library config, generated TFC sidecars |
+| `editor/projects/<id>/` | editor | `project.json` (layer document), `assets/` (imported images, content-addressed), `render/` (art, zones, ball, thumb PNGs) |
 | `maps/` | maps | map library (one folder per map) |
 | `stats/` | stats | session history |
 
@@ -169,6 +171,14 @@ Errors always serialize as `{ kind: string, message: string }`.
 - `decals_status() -> DecalStatus` · `decals_apply(req: DecalApplyRequest) -> DecalStatus` · `decals_remove() -> DecalStatus`
 - `decals_import_alphaconsole(convert: bool) -> ImportReport` (copies AlphaConsole packs into the app's library, optionally converted to hybrid)
 - `ball_library() -> Vec<BallPack>` · `ball_status() -> BallStatus` · `ball_apply(pack_id) -> BallStatus` · `ball_remove() -> BallStatus` · `ball_import_alphaconsole() -> ImportReport`
+
+### editor (sticker & ball editor, `editor`, front-end `features/editor`)
+- `editor_targets() -> EditorTargets` (`bodies`: every non-universal body of `decals::targets::DONORS` with `bodyId`, `bodyName`, `bodyFolder`, `modelTarget` (lower camel case: `octane`, `roadHog`…), `hybrid` (editable) and its `slots`; `ball`: `modelTarget: "ball"`, texture, variant folder `Default`)
+- `editor_projects_list() -> Vec<ProjectSummary>` · `editor_project_load(id) -> ProjectData` (project + `assets: {fileName, path}[]`) · `editor_project_save(project: ProjectInput) -> ProjectSummary` · `editor_project_delete(id)` — ids are `[A-Za-z0-9-]{8,64}` (front-end `crypto.randomUUID()`); `doc` is the layer document, opaque in Rust (4 MB cap), validated by zod (`features/editor/model/doc.ts`)
+- `editor_import_image(project_id, path) -> ProjectAsset` (user-picked or dropped file, PNG/JPEG/WebP/GIF/BMP sniffed, ≤ 50 MB, copied into the project)
+- `editor_save_render` — raw binary IPC body (the PNG, no base64) with headers `x-project-id` and `x-render-role` (`art` | `zones` | `ball` | `thumb`); PNG only, 16..4096 px per side (thumb ≤ 512), ≤ 64 MB
+- `editor_export(req: {projectId, name, overwrite}) -> ExportedPack` (`{kind: "decal", pack: DecalPack}` | `{kind: "ball", pack: BallPack}`): writes the last renders as a pack of the app's library — car: hybrid `<decals library>/<Pack>/<Body>/Template.json` (`1_Diffuse_Skin: hybrid_art.png`, alpha 0; `2_Diffuse_Skin_Mask: hybrid_zones.png`, B 0 / A 255; `Group` "ALXS Editor"); ball: `<ball library>/<Pack>/Default/Template.json` (`Params.Diffuse`). A `.alxs-editor.json` marker lets the same project replace its pack; another editor project needs `overwrite` (`Conflict` otherwise); packs not made in the editor are never replaced (`NotAllowed`). The UI then calls `decals_apply` / `ball_apply`.
+- Uses `models_get(target) -> ModelInfo` (`models` slice) for the 3D view; without it, cars are edited in the flat view only and the ball uses a sphere.
 
 ### catalog slice (catalog / swap / presets / integrity)
 - `catalog_get() -> CatalogSnapshot` · `catalog_refresh() -> CatalogSnapshot`
@@ -389,6 +399,18 @@ failures: {feature, message}[], checkedAt: RFC3339 }`, emitted on
   The page ships a tailnet policy limited to UDP 7777 between players.
   `base::winsec` only reads Windows' app-control state (Smart App Control,
   policy error codes) so a blocked BakkesMod.exe is explained, never bypassed.
+- **Sticker & ball editor** (`editor`, `features/editor`, ARM-6/7/8): a layer
+  document (images, text, rect/ellipse/stripe shapes, fills; each layer
+  `team` | `accent` | `fixed`, plus a base coat) in UV space. The front-end
+  composes it on canvases — `art` (fixed layers in their colours, team/accent
+  layers white or as image shading), `zones` (R team, G accent, black art) and
+  a coloured `preview` — at ≤ 1024 px while editing and at the model's
+  `skinSize` (2048² default) on export. The 3D view (three.js, a contained
+  canvas rendering on demand only, lazy-loaded with the route) shades the
+  `body` material like the game: `mix(art, lum(art)·team, R)` then accent
+  with G (`model/zones.ts`, reference function tested). Projects autosave;
+  imported images are copied into the project. The ball texture wraps
+  horizontally (layers drawn across the seam) and has no team zones.
 - **MMR** exists only in the personal edition (`docs/PERSONAL_EDITION.md`):
   tracker.gg forbids automated access and has no Rocket League API, so the
   public releases have none. It comes from tracker.gg profiles, loaded in a
