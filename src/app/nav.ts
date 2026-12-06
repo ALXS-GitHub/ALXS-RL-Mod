@@ -7,6 +7,7 @@ import {
   type LucideIcon,
   Map as MapIcon,
   Palette,
+  PenTool,
   Puzzle,
   Settings,
   Sparkles,
@@ -122,6 +123,15 @@ export const NAV: readonly NavItem[] = [
     section: "garage",
     keywords: ["ball", "balle", "texture", "alphaconsole"],
     modifiesGame: true,
+    stage: "experimental",
+  },
+  {
+    to: "/editor",
+    labelKey: "nav.editor",
+    icon: PenTool,
+    section: "garage",
+    keywords: ["editor", "éditeur", "sticker", "decal", "3d", "ball", "balle", "create", "créer"],
+    // No active mods panel by default: the 3D view needs the width.
     stage: "experimental",
   },
   {

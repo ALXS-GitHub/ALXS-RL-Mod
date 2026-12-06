@@ -1,0 +1,196 @@
+{
+  "eyebrow": "Garage",
+  "title": "Éditeur",
+  "experimental": "Expérimental",
+  "subtitle": "Crée tes propres stickers et balles : empile images, textes et formes, vois-les sur la voiture en 3D, puis applique. Tes images restent sur ce PC.",
+  "start": {
+    "newTitle": "Nouveau design",
+    "newHint": "Choisis ce que tu veux peindre.",
+    "carHint": "Sticker sur la carrosserie : couleur d'équipe, couleur d'accent ou tes propres couleurs.",
+    "noDonor": "Pas encore pris en charge : aucun decal du jeu ne peut porter un visuel perso sur cette carrosserie.",
+    "ball": "Balle",
+    "ballHint": "Image sur la balle standard. Toi seul la vois.",
+    "projectsTitle": "Tes projets",
+    "projectsCount_one": "{{count}} projet",
+    "projectsCount_other": "{{count}} projets",
+    "noProjects": "Aucun projet",
+    "noProjectsHint": "Les projets s'enregistrent pendant que tu édites et restent modifiables : les images sont copiées dans le projet.",
+    "open": "Ouvrir {{name}}",
+    "openShort": "Ouvrir",
+    "delete": "Supprimer",
+    "confirmDelete": "Supprimer ?",
+    "unreadable": "Le fichier de ce projet est illisible."
+  },
+  "defaults": {
+    "projectName": "Sans titre",
+    "carProject": "Design {{body}}",
+    "ballProject": "Design balle",
+    "image": "Image",
+    "textLayer": "Texte",
+    "text": "ALXS"
+  },
+  "toolbar": {
+    "back": "Retour aux projets",
+    "name": "Nom du projet",
+    "undo": "Annuler (Ctrl+Z)",
+    "redo": "Rétablir (Ctrl+Y)",
+    "save": "Enregistrer",
+    "savePack": "Enregistrer comme pack",
+    "apply": "Appliquer en jeu"
+  },
+  "save": {
+    "new": "Nouveau",
+    "pending": "Modifications non enregistrées",
+    "saving": "Enregistrement…",
+    "saved": "Enregistré",
+    "error": "Non enregistré"
+  },
+  "model": {
+    "unavailable": "Le modèle 3D de cette voiture n'est pas disponible : édition en vue à plat uniquement. Le résultat en jeu est le même."
+  },
+  "view": {
+    "label": "Vue",
+    "3d": "3D",
+    "split": "Les deux",
+    "2d": "À plat"
+  },
+  "preview": {
+    "team": "Équipe de l'aperçu",
+    "blue": "Bleu",
+    "orange": "Orange",
+    "primary": "Couleur principale de l'aperçu",
+    "accent": "Couleur d'accent de l'aperçu",
+    "resetView": "Réinitialiser la vue",
+    "hint3d": "Glisse pour tourner · Clique un calque pour le sélectionner, glisse-le pour le déplacer · Ctrl+molette taille · Maj+molette rotation"
+  },
+  "flat": {
+    "pass": "Afficher",
+    "result": "Résultat",
+    "art": "Visuel",
+    "zones": "Zones",
+    "guide": "Gabarit",
+    "mesh": "Maillage",
+    "hint": "Molette pour zoomer · Clic droit glissé pour te déplacer · Double-clic pour ajuster"
+  },
+  "place": {
+    "hint": "Clique sur la voiture ou la vue à plat pour placer « {{name}} » · Échap le laisse au centre"
+  },
+  "layers": {
+    "title": "Calques",
+    "empty": "Ajoute une image, un texte ou une forme pour commencer.",
+    "drag": "Glisser pour réordonner",
+    "lock": "Verrouiller",
+    "unlock": "Déverrouiller",
+    "hide": "Masquer",
+    "show": "Afficher",
+    "copyName": "{{name}} copie",
+    "modesHint": "Les calques Équipe et Accent prennent les couleurs du joueur en jeu (sur leurs nuances) ; les calques Fixe gardent leurs couleurs."
+  },
+  "add": {
+    "image": "Ajouter une image",
+    "imageTitle": "Ajouter des images",
+    "imageFilter": "Images",
+    "text": "Ajouter un texte",
+    "rect": "Ajouter un rectangle",
+    "ellipse": "Ajouter une ellipse",
+    "stripe": "Ajouter une bande",
+    "fill": "Remplissage"
+  },
+  "mode": {
+    "team": "Équipe",
+    "accent": "Accent",
+    "fixed": "Fixe",
+    "teamHint": "Peint avec la couleur principale du joueur (bleu ou orange selon l'équipe), sur les nuances du calque.",
+    "accentHint": "Peint avec la couleur d'accent du joueur, sur les nuances du calque.",
+    "fixedHint": "Garde ses propres couleurs, quelle que soit l'équipe."
+  },
+  "shape": {
+    "rect": "Rectangle",
+    "ellipse": "Ellipse",
+    "stripe": "Bande"
+  },
+  "weight": {
+    "300": "Fin",
+    "400": "Normal",
+    "500": "Moyen",
+    "600": "Demi-gras",
+    "700": "Gras",
+    "800": "Extra-gras",
+    "900": "Noir"
+  },
+  "base": {
+    "title": "Couche de fond"
+  },
+  "inspector": {
+    "title": "Calque",
+    "documentTitle": "Design",
+    "name": "Nom",
+    "colorMode": "Couleur",
+    "color": "Couleur",
+    "opacity": "Opacité",
+    "text": "Texte",
+    "italic": "Italique",
+    "shape": "Forme",
+    "radius": "Coins",
+    "transform": "Position",
+    "width": "L",
+    "height": "H",
+    "rotation": "Rotation",
+    "flipX": "Retourner horizontalement",
+    "flipY": "Retourner verticalement",
+    "center": "Centrer",
+    "fitWidth": "Pleine largeur",
+    "up": "Avancer",
+    "down": "Reculer",
+    "duplicate": "Dupliquer (Ctrl+D)",
+    "delete": "Supprimer (Suppr)"
+  },
+  "shortcuts": {
+    "title": "Raccourcis",
+    "undo": "Annuler",
+    "redo": "Rétablir",
+    "duplicate": "Dupliquer",
+    "delete": "Supprimer",
+    "nudge": "Décaler (Maj : ×10)",
+    "scale": "Redimensionner le calque",
+    "rotate": "Tourner le calque",
+    "constrain": "Proportions / axe / 15°",
+    "noSnap": "Sans aimantation, depuis le centre"
+  },
+  "pack": {
+    "saveTitle": "Enregistrer comme pack",
+    "applyTitle": "Appliquer en jeu",
+    "saveHint": {
+      "decal": "Ajoute le design à ta bibliothèque de decals, prêt à appliquer.",
+      "ball": "Ajoute le design à ta bibliothèque de balles, prêt à appliquer."
+    },
+    "applyHint": {
+      "decal": "Enregistre le design comme pack et le met en jeu à la place d'un de tes decals.",
+      "ball": "Enregistre le design comme pack et le met sur la balle standard."
+    },
+    "name": "Nom du pack",
+    "slot": "Remplace le decal",
+    "slotHint": "Équipe ce decal sur la voiture en jeu pour voir le tien.",
+    "conflict": "Un pack « {{name}} » créé dans l'éditeur existe déjà.",
+    "replace": "Le remplacer",
+    "cancel": "Annuler",
+    "save": "Enregistrer",
+    "apply": "Appliquer"
+  },
+  "blocked": {
+    "game": "Rocket League est introuvable — indique son dossier dans les Réglages.",
+    "keys": "Les clés des paquets (keys.txt) manquent — voir Réglages › Fichiers du jeu.",
+    "running": "Ferme Rocket League pour appliquer."
+  },
+  "toast": {
+    "projectSaved": "« {{name}} » enregistré",
+    "packSaved": "« {{name}} » ajouté à la bibliothèque",
+    "packHint": {
+      "decal": "Tu le retrouves dans Decals custom.",
+      "ball": "Tu le retrouves dans Balle."
+    },
+    "applied": "« {{name}} » appliqué",
+    "equipHint": "Équipe le decal {{decal}} sur ta {{body}} en jeu.",
+    "ballHint": "Lance un match pour la voir."
+  }
+}

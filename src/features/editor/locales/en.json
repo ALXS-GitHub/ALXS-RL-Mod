@@ -1,0 +1,196 @@
+{
+  "eyebrow": "Garage",
+  "title": "Editor",
+  "experimental": "Experimental",
+  "subtitle": "Make your own decals and balls: stack images, text and shapes, see them on the car in 3D, then apply. Your images stay on this PC.",
+  "start": {
+    "newTitle": "New design",
+    "newHint": "Pick what you want to paint.",
+    "carHint": "Decal on the body: team colour, accent colour or your own colours.",
+    "noDonor": "Not supported yet: no stock decal can carry custom art on this body.",
+    "ball": "Ball",
+    "ballHint": "Image on the standard ball. Only you see it.",
+    "projectsTitle": "Your projects",
+    "projectsCount_one": "{{count}} project",
+    "projectsCount_other": "{{count}} projects",
+    "noProjects": "No project yet",
+    "noProjectsHint": "Projects are saved as you edit and stay editable: images are copied into the project.",
+    "open": "Open {{name}}",
+    "openShort": "Open",
+    "delete": "Delete",
+    "confirmDelete": "Delete?",
+    "unreadable": "This project file could not be read."
+  },
+  "defaults": {
+    "projectName": "Untitled",
+    "carProject": "{{body}} design",
+    "ballProject": "Ball design",
+    "image": "Image",
+    "textLayer": "Text",
+    "text": "ALXS"
+  },
+  "toolbar": {
+    "back": "Back to projects",
+    "name": "Project name",
+    "undo": "Undo (Ctrl+Z)",
+    "redo": "Redo (Ctrl+Y)",
+    "save": "Save",
+    "savePack": "Save as pack",
+    "apply": "Apply in game"
+  },
+  "save": {
+    "new": "New",
+    "pending": "Unsaved changes",
+    "saving": "Saving…",
+    "saved": "Saved",
+    "error": "Not saved"
+  },
+  "model": {
+    "unavailable": "The 3D model of this car is not available: editing in the flat view only. The result in game is the same."
+  },
+  "view": {
+    "label": "View",
+    "3d": "3D",
+    "split": "Both",
+    "2d": "Flat"
+  },
+  "preview": {
+    "team": "Preview team",
+    "blue": "Blue",
+    "orange": "Orange",
+    "primary": "Preview primary colour",
+    "accent": "Preview accent colour",
+    "resetView": "Reset view",
+    "hint3d": "Drag to turn · Click a layer to select it, drag it to move · Ctrl+wheel scale · Shift+wheel rotate"
+  },
+  "flat": {
+    "pass": "Show",
+    "result": "Result",
+    "art": "Art",
+    "zones": "Zones",
+    "guide": "Template",
+    "mesh": "Mesh",
+    "hint": "Wheel to zoom · Right-drag to pan · Double-click to fit"
+  },
+  "place": {
+    "hint": "Click on the car or the flat view to place \"{{name}}\" · Esc keeps it centred"
+  },
+  "layers": {
+    "title": "Layers",
+    "empty": "Add an image, text or a shape to start.",
+    "drag": "Drag to reorder",
+    "lock": "Lock",
+    "unlock": "Unlock",
+    "hide": "Hide",
+    "show": "Show",
+    "copyName": "{{name}} copy",
+    "modesHint": "Team and Accent layers take the player's colours in game (over their shading); Fixed layers keep their own colours."
+  },
+  "add": {
+    "image": "Add image",
+    "imageTitle": "Add images",
+    "imageFilter": "Images",
+    "text": "Add text",
+    "rect": "Add rectangle",
+    "ellipse": "Add ellipse",
+    "stripe": "Add stripe",
+    "fill": "Fill"
+  },
+  "mode": {
+    "team": "Team",
+    "accent": "Accent",
+    "fixed": "Fixed",
+    "teamHint": "Painted with the player's primary colour (blue or orange team colour), over the layer's shading.",
+    "accentHint": "Painted with the player's accent colour, over the layer's shading.",
+    "fixedHint": "Keeps its own colours, whatever the team."
+  },
+  "shape": {
+    "rect": "Rectangle",
+    "ellipse": "Ellipse",
+    "stripe": "Stripe"
+  },
+  "weight": {
+    "300": "Light",
+    "400": "Regular",
+    "500": "Medium",
+    "600": "Semibold",
+    "700": "Bold",
+    "800": "Extra bold",
+    "900": "Black"
+  },
+  "base": {
+    "title": "Base coat"
+  },
+  "inspector": {
+    "title": "Layer",
+    "documentTitle": "Design",
+    "name": "Name",
+    "colorMode": "Colour",
+    "color": "Colour",
+    "opacity": "Opacity",
+    "text": "Text",
+    "italic": "Italic",
+    "shape": "Shape",
+    "radius": "Corners",
+    "transform": "Position",
+    "width": "W",
+    "height": "H",
+    "rotation": "Rotation",
+    "flipX": "Flip horizontally",
+    "flipY": "Flip vertically",
+    "center": "Centre",
+    "fitWidth": "Full width",
+    "up": "Bring forward",
+    "down": "Send backward",
+    "duplicate": "Duplicate (Ctrl+D)",
+    "delete": "Delete (Del)"
+  },
+  "shortcuts": {
+    "title": "Shortcuts",
+    "undo": "Undo",
+    "redo": "Redo",
+    "duplicate": "Duplicate",
+    "delete": "Delete",
+    "nudge": "Nudge (Shift: ×10)",
+    "scale": "Scale the layer",
+    "rotate": "Rotate the layer",
+    "constrain": "Keep proportions / axis / 15°",
+    "noSnap": "No snapping, resize from centre"
+  },
+  "pack": {
+    "saveTitle": "Save as pack",
+    "applyTitle": "Apply in game",
+    "saveHint": {
+      "decal": "Adds the design to your custom decals library, ready to apply.",
+      "ball": "Adds the design to your ball library, ready to apply."
+    },
+    "applyHint": {
+      "decal": "Saves the design as a pack and puts it in game on one of your decals.",
+      "ball": "Saves the design as a pack and puts it on the standard ball."
+    },
+    "name": "Pack name",
+    "slot": "Replaces the decal",
+    "slotHint": "Equip that decal on the car in game to see yours.",
+    "conflict": "A pack named \"{{name}}\" made in the editor already exists.",
+    "replace": "Replace it",
+    "cancel": "Cancel",
+    "save": "Save",
+    "apply": "Apply"
+  },
+  "blocked": {
+    "game": "Rocket League not found — set its folder in Settings.",
+    "keys": "Package keys (keys.txt) are missing — see Settings › Game files.",
+    "running": "Close Rocket League to apply."
+  },
+  "toast": {
+    "projectSaved": "\"{{name}}\" saved",
+    "packSaved": "\"{{name}}\" added to the library",
+    "packHint": {
+      "decal": "Find it in Custom decals.",
+      "ball": "Find it in Ball."
+    },
+    "applied": "\"{{name}}\" applied",
+    "equipHint": "Equip the {{decal}} decal on your {{body}} in game.",
+    "ballHint": "Start a match to see it."
+  }
+}
