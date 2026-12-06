@@ -65,12 +65,32 @@ pub fn mark_installed(items: &mut [MarketItem]) {
     }
 }
 
+/// Comparison key of a variant folder: sources spell cars differently
+/// (`Road Hog` from the app's body names, `Roadhog` in AlphaConsole packs).
+fn variant_key(name: &str) -> String {
+    name.chars()
+        .filter(char::is_ascii_alphanumeric)
+        .map(|c| c.to_ascii_lowercase())
+        .collect()
+}
+
+/// Whether `pack_dir` already holds the variant `name`, however it is spelt.
+fn has_variant(pack_dir: &Path, name: &str) -> bool {
+    let key = variant_key(name);
+    std::fs::read_dir(pack_dir).is_ok_and(|entries| {
+        entries.flatten().any(|e| {
+            e.file_type().is_ok_and(|t| t.is_dir())
+                && variant_key(&e.file_name().to_string_lossy()) == key
+        })
+    })
+}
+
 fn mark_in(item: &mut MarketItem, root: &Path) {
     let dir = root.join(folder_name(&item.title));
     item.installed_bodies = item
         .bodies
         .iter()
-        .filter(|b| dir.join(folder_name(b)).is_dir())
+        .filter(|b| has_variant(&dir, &folder_name(b)))
         .cloned()
         .collect();
     item.installed = if item.bodies.is_empty() {
@@ -304,7 +324,7 @@ pub fn install_dir(
     let mut added = Vec::new();
     for name in variant_dirs {
         let target = dest.join(&name);
-        if target.exists() {
+        if target.exists() || has_variant(&dest, &name) {
             report.skipped += 1;
             continue;
         }
@@ -350,6 +370,16 @@ mod tests {
 
     fn png(path: &Path, px: [u8; 4]) {
         RgbaImage::from_pixel(4, 4, Rgba(px)).save(path).unwrap();
+    }
+
+    #[test]
+    fn variants_match_however_the_car_is_spelt() {
+        let dir = tempfile::tempdir().unwrap();
+        std::fs::create_dir(dir.path().join("Roadhog")).unwrap();
+        assert!(has_variant(dir.path(), "Road Hog"));
+        assert!(has_variant(dir.path(), "road-hog"));
+        assert!(!has_variant(dir.path(), "Octane"));
+        assert_eq!(variant_key("Road Hog"), variant_key("Roadhog"));
     }
 
     #[test]
