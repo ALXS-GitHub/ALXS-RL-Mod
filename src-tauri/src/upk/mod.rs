@@ -17,6 +17,7 @@ pub mod package;
 pub mod props;
 pub mod reader;
 pub mod recolor;
+pub mod repoint;
 pub mod rename;
 pub mod summary;
 pub mod tables;
