@@ -59,6 +59,7 @@ src-tauri/
   src/palette/           colour palette (dynamic TAGame.upk patch via mods/)
   src/decals/            custom decals (AlphaConsole-style packs: paintable, hybrid, universal)
   src/ball/              custom ball texture (standard ball, AlphaConsole BallTextures packs)
+  src/models/            3D preview models (car bodies, ball) read from the install → cached GLB + 2D template
   src/maps/              map library, sources, Labs arena swap, offline sessions
   src/market/            marketplace: AlphaConsole + RL-Designer decal/ball packs → libraries
   src/stats/             Stats API (ini + websocket), session tracker, overlay, hooks
@@ -83,6 +84,7 @@ src-tauri/
 | `decals/` | decals | library config, generated TFC sidecars |
 | `maps/` | maps | map library (one folder per map) |
 | `stats/` | stats | session history |
+| `models/` | models | preview models: `<target>.glb`, `<target>_template.png`, `<target>.json` (format, build fingerprint, skin size); rebuilt when the build changes |
 
 ## Write layer — the only way to touch the game install
 
@@ -132,6 +134,9 @@ upk::chunks::{ChunkedBody}                                        // read/patch 
 upk::package::Body::export_pos(&Export) -> Option<usize>          // via the header's compressed-chunk table
 upk::material::texture_params(&Package, &Body) -> Vec<TextureParam> // MIC texture parameter bindings
 upk::texture::{extract_thumbnail(path, &KeyRing) -> Result<Option<image::RgbaImage>, UpkError>}
+upk::skeletal_mesh::read(&Package, &Body, &Export) -> UpkResult<SkeletalMesh>  // materials, bones, LOD0 bind pose (docs_rl/skeletal_mesh.md)
+upk::static_mesh::read(&Package, &Body, &Export) -> UpkResult<StaticMesh>      // LOD0 + section materials (ball, wheels)
+models::get(app, target) -> AppResult<ModelInfo>                               // preview GLB, cached per game build
 
 // write layer (owner: foundation)
 game::writer::{install_file, restore_file, restore_owner, restore_where, hot_swappable, entries_for(owner), Placement, Owner}
@@ -169,6 +174,7 @@ Errors always serialize as `{ kind: string, message: string }`.
 - `decals_status() -> DecalStatus` · `decals_apply(req: DecalApplyRequest) -> DecalStatus` · `decals_remove() -> DecalStatus`
 - `decals_import_alphaconsole(convert: bool) -> ImportReport` (copies AlphaConsole packs into the app's library, optionally converted to hybrid)
 - `ball_library() -> Vec<BallPack>` · `ball_status() -> BallStatus` · `ball_apply(pack_id) -> BallStatus` · `ball_remove() -> BallStatus` · `ball_import_alphaconsole() -> ImportReport`
+- `models_get(target: "octane"|"dominus"|"fennec"|"venom"|"roadHog"|"esper"|"ball") -> ModelInfo { target, glbPath, skinSize: { width, height }, templatePath: Option<String>, build }` — 3D preview read from the install (nothing bundled), see the decision below. `glbPath` / `templatePath` are absolute paths under `models/` (asset protocol: `convertFileSrc` + three.js `GLTFLoader`). Built in `spawn_blocking` (≈ 0.3–0.7 s), then cached until the game build changes.
 
 ### catalog slice (catalog / swap / presets / integrity)
 - `catalog_get() -> CatalogSnapshot` · `catalog_refresh() -> CatalogSnapshot`
@@ -369,6 +375,27 @@ failures: {feature, message}[], checkedAt: RFC3339 }`, emitted on
   `BallTextures` (only packs made for the `Default` ball). Not in presets.
 - **Palette grids** follow the in-game picker: 7 rows × 10 columns
   (primary) and 7 × 15 (accent). Blue/orange linking is a UI concern.
+- **3D preview models** (`models`, ticket ARM-7): read at runtime from the
+  install, never bundled. Body = the `Mesh` of the body package's
+  `ProductAsset_Body_TA` (`upk::skeletal_mesh`, LOD 0 bind pose), skin slot
+  = its `SkinMaterialIndex`; wheels = the default `WHEEL_Star_SM`
+  (`Startup.upk`, `upk::static_mesh`) at each `*_Disc_jnt` bone, scaled to
+  the axle's `WheelMeshRadius`, mirrored on the left (cylinders if it
+  cannot be read); ball = `Ball_DefaultBall00`. GLB (hand-written,
+  `models::glb`): glTF axes (Y up, +Z = car front, metres; Unreal →
+  `(-y, z, x) / 100`, not mirrored), car centred on X/Z with the wheels
+  at y = 0, ball centred on the origin; nodes `car` + `wheels` (or
+  `ball`); one material per source material, named by role: `body`
+  (decal skin; `TEXCOORD_0` = the decal UV channel, UV0 on every body,
+  other UV sets follow), `chassis`, `glass`, `lights`, `wheel`, `other`
+  (`models::assemble::role_for`: glass/window/windshield, light/lamp/lens/
+  glow/emissive, chassis/trim/undercarriage, wheel/tire/tyre/`rim`).
+  Chassis and wheel materials embed their MIC's `Diffuse` (≤ 512 px).
+  `skinSize` = largest stored mip of the hybrid donor's `1_Diffuse_Skin`
+  (Octane, Dominus, Fennec) or of a stock skin texture (Venom, Road Hog,
+  Esper) or `Ball_Default00_D`; `templatePath` = that texture (≤ 1024 px,
+  opaque). `tools/render_model.py` (Blender) renders a GLB with an image
+  on `body` to check it; `cargo run --example model_export` writes them.
 - Command signature details differing from the list above (extra `app`
   params, richer return types) are authoritative in each
   `src-tauri/src/<module>/commands.rs` and mirrored in the feature's `api.ts`.
