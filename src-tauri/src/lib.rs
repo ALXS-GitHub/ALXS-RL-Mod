@@ -93,7 +93,7 @@ pub fn run() {
             // Order matters: the game watcher and key ring first, integrity
             // last (it inspects what the other modules restored).
             type Init = fn(&tauri::AppHandle) -> base::AppResult<()>;
-            let inits: [(&str, Init); 14] = [
+            let inits: [(&str, Init); 15] = [
                 ("game", game::init),
                 ("upk", upk::init),
                 ("catalog", catalog::init),
