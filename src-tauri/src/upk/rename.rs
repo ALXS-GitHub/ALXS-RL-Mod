@@ -75,13 +75,17 @@ pub fn pad(plain: &mut [u8], table: &NameTable, rule: &Rename) -> UpkResult<()> 
 /// - `ref_offsets` are the name-index fields of the import/export tables;
 /// - `body_uses(index)` says whether the package body may reference a name —
 ///   such entries are only recycled when nothing else fits.
+///
+/// Returns the names of recycled entries the body may use (risky: an empty
+/// list is the normal case).
 pub fn apply_all(
     plain: &mut [u8],
     table: &NameTable,
     ref_offsets: &[usize],
     rules: &[Rename],
     body_uses: impl Fn(usize) -> bool,
-) -> UpkResult<()> {
+) -> UpkResult<Vec<String>> {
+    let mut risky = Vec::new();
     let sources = rules
         .iter()
         .map(|r| resolve(table, &r.source).map(|e| e.index))
@@ -130,6 +134,7 @@ pub fn apply_all(
             })?;
         if body_uses(candidate.index) {
             tracing::warn!(name = %candidate.name, "recycled name slot may be used by the package body");
+            risky.push(candidate.name.clone());
         }
         names::write_slot(plain, candidate, &rule.target);
         reserved.insert(candidate.index);
@@ -143,7 +148,7 @@ pub fn apply_all(
             }
         }
     }
-    Ok(())
+    Ok(risky)
 }
 
 /// Whether `index` appears as an FName (`index`, `number` = 0) anywhere in
@@ -220,7 +225,7 @@ pub fn rename_in_header(
     pkg: &mut crate::upk::Package,
     body: &[u8],
     rules: &[Rename],
-) -> UpkResult<()> {
+) -> UpkResult<Vec<String>> {
     let table = pkg.names.clone();
     let refs = tables::name_ref_offsets(&pkg.header, &pkg.summary)?;
     apply_all(
