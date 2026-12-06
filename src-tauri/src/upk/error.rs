@@ -44,6 +44,9 @@ pub enum UpkError {
     #[error("texture: {0}")]
     Texture(String),
 
+    #[error("mesh: {0}")]
+    Mesh(String),
+
     #[error("unexpected package layout: {0}")]
     Format(String),
 

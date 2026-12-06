@@ -8,6 +8,7 @@ pub mod game;
 pub mod ball;
 pub mod decals;
 pub mod editor;
+pub mod models;
 pub mod palette;
 pub mod upk;
 
@@ -116,6 +117,10 @@ pub fn run() {
                     tracing::error!(module = name, %err, "module init failed");
                 }
             }
+            // 3D preview models (stateless: caches live in `models/`).
+            if let Err(err) = models::init(handle) {
+                tracing::error!(module = "models", %err, "module init failed");
+            }
             tracing::info!(version = env!("CARGO_PKG_VERSION"), "ALXS-RL-Mod started");
             Ok(())
         })
@@ -161,6 +166,7 @@ pub fn run() {
             editor::commands::editor_import_image,
             editor::commands::editor_save_render,
             editor::commands::editor_export,
+            models::commands::models_get,
             // catalog: catalog, swaps, presets, integrity
             catalog::commands::catalog_get,
             catalog::commands::catalog_refresh,
