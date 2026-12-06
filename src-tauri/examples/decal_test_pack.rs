@@ -1,7 +1,9 @@
-//! Dev tool: writes a hybrid test decal pack (Octane) that shows at a glance
-//! which parts of the body take the primary colour, the accent colour or
-//! the art's own colours.
-//! `cargo run --example decal_test_pack -- <library root>`
+//! Dev tool: writes a hybrid test decal pack that shows at a glance which
+//! parts of the body take the primary colour, the accent colour or the
+//! art's own colours.
+//! `cargo run --example decal_test_pack -- <library root> [body folder]...`
+//! Body folders: `Octane` (default), `Venom`, `Roadhog`, `Esper` (the last
+//! three use the cross-body donor, ARM-11).
 //!
 //! - `1_Diffuse_Skin`: a rainbow (hue follows X) with a darker 128 px checker.
 //! - `2_Diffuse_Skin_Mask`: repeating horizontal bands of 160 px:
@@ -27,9 +29,33 @@ fn hsv(h: f32, s: f32, v: f32) -> [u8; 3] {
     [(r * 255.0) as u8, (g * 255.0) as u8, (b * 255.0) as u8]
 }
 
+/// Library folder → AlphaConsole `BodyID`.
+const BODIES: &[(&str, i32)] = &[
+    ("Octane", 23),
+    ("Venom", 31),
+    ("Roadhog", 25),
+    ("Esper", 1317),
+];
+
 fn main() {
-    let root = std::path::PathBuf::from(std::env::args().nth(1).expect("library root"));
-    let dir = root.join("ALXS Hybrid Test").join("Octane");
+    let mut args = std::env::args().skip(1);
+    let root = std::path::PathBuf::from(args.next().expect("library root"));
+    let mut wanted: Vec<String> = args.collect();
+    if wanted.is_empty() {
+        wanted.push("Octane".into());
+    }
+    for folder in wanted {
+        let (folder, body_id) = BODIES
+            .iter()
+            .find(|(f, _)| f.eq_ignore_ascii_case(&folder))
+            .copied()
+            .expect("body folder: Octane, Venom, Roadhog or Esper");
+        write_pack(&root, folder, body_id);
+    }
+}
+
+fn write_pack(root: &std::path::Path, folder: &str, body_id: i32) {
+    let dir = root.join("ALXS Hybrid Test").join(folder);
     std::fs::create_dir_all(&dir).unwrap();
 
     let art = RgbaImage::from_fn(SIZE, SIZE, |x, y| {
@@ -46,9 +72,9 @@ fn main() {
     art.save(dir.join("art.png")).unwrap();
     zones.save(dir.join("zones.png")).unwrap();
     let template = serde_json::json!({
-        "ALXS Hybrid Test (Octane)": {
+        format!("ALXS Hybrid Test ({folder})"): {
             "Group": "ALXS",
-            "BodyID": 23,
+            "BodyID": body_id,
             "SkinID": 0,
             "Body": { "1_Diffuse_Skin": "art.png", "2_Diffuse_Skin_Mask": "zones.png" },
             "Chassis": {}
