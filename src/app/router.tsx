@@ -39,6 +39,7 @@ const routes = [
   page("/play", () => import("@/features/play/PlayPage"), "PlayPage"),
   page("/multi", () => import("@/features/multi/MultiPage"), "MultiPage"),
   page("/tracker", () => import("@/features/tracker/TrackerPage"), "TrackerPage"),
+  page("/replays", () => import("@/features/replays/ReplaysPage"), "ReplaysPage"),
   page("/extras", () => import("@/features/extras/ExtrasPage"), "ExtrasPage"),
   page("/settings", () => import("@/features/settings/SettingsPage"), "SettingsPage"),
   page("/logs", () => import("@/features/logs/LogsPage"), "LogsPage"),

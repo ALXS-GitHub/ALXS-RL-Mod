@@ -24,6 +24,7 @@ pub mod market;
 pub mod multi;
 #[cfg(feature = "personal")]
 pub mod personal;
+pub mod replays;
 pub mod stats;
 
 use std::sync::RwLock;
@@ -105,6 +106,7 @@ pub fn run() {
                 ("maps", maps::init),
                 ("stats", stats::init),
                 ("extras", extras::init),
+                ("replays", replays::init),
                 ("multi", multi::init),
                 ("integrity", integrity::init),
             ];
@@ -204,8 +206,12 @@ pub fn run() {
             maps::commands::maps_textures_install,
             maps::commands::maps_textures_remove,
             extras::commands::launch_game,
-            extras::commands::replays_list,
             extras::commands::bakkesmod_status,
+            replays::commands::replays_list,
+            replays::commands::replays_stats,
+            replays::commands::replays_rename,
+            replays::commands::replays_delete,
+            replays::commands::replays_meta_update,
             multi::commands::multi_status,
             multi::commands::multi_bakkes_setup,
             multi::commands::multi_bakkes_undo,

@@ -80,6 +80,11 @@ zip = { version = "2", default-features = false, features = ["deflate"] }
 # Steam libraryfolders.vdf parsing
 keyvalues-parser = "0.2"
 
+# Rocket League replays: header + network stream, replay CRC
+boxcars = "0.13"
+# Deleting replays goes to the recycle bin
+trash = "5"
+
 [target.'cfg(windows)'.dependencies]
 winreg = "0.52"
 windows-sys = { version = "0.59", features = ["Win32_Foundation", "Win32_UI_WindowsAndMessaging"] }

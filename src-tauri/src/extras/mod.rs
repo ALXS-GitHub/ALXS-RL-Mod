@@ -1,10 +1,9 @@
-//! Small read-mostly features: launching the game, local replays and
-//! BakkesMod detection.
+//! Small read-mostly features: launching the game and BakkesMod detection.
+//! (Replays have their own module, `crate::replays`.)
 
 pub mod bakkes;
 pub mod commands;
 pub mod launch;
-pub mod replays;
 
 use tauri::AppHandle;
 
