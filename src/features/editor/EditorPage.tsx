@@ -5,6 +5,7 @@ import { Badge } from "@/components/ui/badge";
 import { ErrorState } from "@/components/ui/feedback";
 import { Page, PageHeader } from "@/components/ui/layout";
 import { notify } from "@/components/ui/toast";
+import { useUi } from "@/stores/ui";
 import { type EditorBody, editorApi } from "./api";
 import { StartScreen } from "./components/StartScreen";
 import { type Session, Workspace } from "./components/Workspace";
@@ -23,6 +24,7 @@ export function EditorPage() {
   const deleteProject = useDeleteProject();
   const [session, setSession] = useState<Session | null>(null);
   const [opening, setOpening] = useState<string | null>(null);
+  const focus = useUi((s) => s.focusMode);
 
   const bodyOf = (id: number | null): EditorBody | null =>
     id === null ? null : (targets.data?.bodies.find((b) => b.bodyId === id) ?? null);
@@ -58,7 +60,11 @@ export function EditorPage() {
     });
 
   return (
-    <Page className={session ? "max-w-none gap-3 px-5 pt-5 pb-5" : undefined}>
+    <Page
+      className={
+        session ? (focus ? "h-full max-w-none gap-3 p-2" : "max-w-none gap-3 px-5 pt-5 pb-5") : undefined
+      }
+    >
       {session ? null : (
         <PageHeader
           icon={PenTool}

@@ -1,6 +1,7 @@
 import { useQueryClient } from "@tanstack/react-query";
 import { convertFileSrc } from "@tauri-apps/api/core";
 import { getCurrentWebview } from "@tauri-apps/api/webview";
+import { getCurrentWindow } from "@tauri-apps/api/window";
 import { open } from "@tauri-apps/plugin-dialog";
 import {
   AlertTriangle,
@@ -8,6 +9,10 @@ import {
   ChevronLeft,
   Columns2,
   Library,
+  Maximize2,
+  Minimize2,
+  PanelLeft,
+  PanelRight,
   Redo2,
   RotateCcw,
   Save,
@@ -35,7 +40,9 @@ import { toAppError } from "@/lib/errors";
 import { useGameStatus } from "@/lib/game";
 import { isTauri } from "@/lib/ipc";
 import { useFx } from "@/stores/fx";
+import { useUi } from "@/stores/ui";
 import { type EditorBody, editorApi, type ProjectAsset } from "../api";
+import { useEditorLayout, workspaceColumns } from "../layout";
 import {
   type BaseCoat,
   duplicateLayer,
@@ -146,6 +153,26 @@ export function Workspace({ session, body, modelTarget, onClose }: WorkspaceProp
   const [name, setName] = useState(session.name);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [placingId, setPlacingId] = useState<string | null>(null);
+
+  // ── Full window and side panels ─────────────────────────────────────
+  const focus = useUi((s) => s.focusMode);
+  const setUiFocus = useUi((s) => s.setFocusMode);
+  const { showLayers, showInspector, toggleLayers, toggleInspector, togglePanels } = useEditorLayout();
+  const setFocus = useCallback(
+    (on: boolean) => {
+      setUiFocus(on);
+      // The window itself goes full screen too; the app chrome is hidden either way.
+      if (isTauri)
+        void getCurrentWindow()
+          .setFullscreen(on)
+          .catch(() => undefined);
+    },
+    [setUiFocus],
+  );
+  const focusRef = useRef(focus);
+  focusRef.current = focus;
+  // Leaving the editor (back to projects, another page) leaves full screen.
+  useEffect(() => () => setFocus(false), [setFocus]);
   const [view, setView] = useState<ViewMode>("split");
   const [pass, setPass] = useState<ComposePass>("preview");
   const [guide, setGuide] = useState(0.35);
@@ -402,6 +429,11 @@ export function Workspace({ session, body, modelTarget, onClose }: WorkspaceProp
   // biome-ignore lint/correctness/useExhaustiveDependencies: handler reads `latest` and stable actions
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
+      if (e.key === "F11") {
+        e.preventDefault();
+        setFocus(!focusRef.current);
+        return;
+      }
       if (isTyping(e.target)) return;
       const ctrl = e.ctrlKey || e.metaKey;
       const key = e.key.toLowerCase();
@@ -415,6 +447,9 @@ export function Workspace({ session, body, modelTarget, onClose }: WorkspaceProp
       } else if (ctrl && key === "s") {
         e.preventDefault();
         void saveRef.current(true);
+      } else if (ctrl && e.key === "\\") {
+        e.preventDefault();
+        togglePanels();
       } else if (ctrl && key === "d" && sel) {
         e.preventDefault();
         actions.duplicate(sel);
@@ -423,7 +458,8 @@ export function Workspace({ session, body, modelTarget, onClose }: WorkspaceProp
         actions.remove(sel);
       } else if (e.key === "Escape") {
         if (latest.current.placingId) setPlacingId(null);
-        else setSelectedId(null);
+        else if (sel) setSelectedId(null);
+        else if (focusRef.current) setFocus(false);
       } else if (e.key.startsWith("Arrow") && sel) {
         const layer = d.layers.find((l) => l.id === sel);
         if (!layer || !hasTransform(layer) || layer.locked) return;
@@ -438,7 +474,7 @@ export function Workspace({ session, body, modelTarget, onClose }: WorkspaceProp
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [wraps, wheelEdit]);
+  }, [wraps, wheelEdit, setFocus, togglePanels]);
 
   // ── Files dropped on the window ─────────────────────────────────────
   const importRef = useRef(importImages);
@@ -601,7 +637,7 @@ export function Workspace({ session, body, modelTarget, onClose }: WorkspaceProp
     "absolute top-2 left-2 z-10 flex flex-wrap items-center gap-1.5 rounded-[8px] border border-line bg-black/45 p-1 backdrop-blur-md";
 
   return (
-    <div className="flex flex-col gap-3">
+    <div className={cn("flex flex-col gap-3", focus && "h-full")}>
       {/* Toolbar */}
       <GlassPanel className="flex flex-wrap items-center gap-2 p-2">
         <Tooltip content={t("toolbar.back")}>
@@ -614,7 +650,7 @@ export function Workspace({ session, body, modelTarget, onClose }: WorkspaceProp
           onChange={(e) => setName(e.target.value)}
           placeholder={t("defaults.projectName")}
           maxLength={80}
-          className="h-7 w-56 text-[13px] font-medium"
+          className="h-7 w-44 text-[13px] font-medium"
           aria-label={t("toolbar.name")}
         />
         <span className="text-xs text-fg-subtle">
@@ -668,16 +704,52 @@ export function Workspace({ session, body, modelTarget, onClose }: WorkspaceProp
             />
           </>
         ) : null}
-        <div className="ml-auto flex flex-wrap items-center gap-2">
+        <div className="mx-1 h-5 w-px bg-line" />
+        <Tooltip content={t("toolbar.layersPanel")}>
           <Button
-            size="sm"
-            variant="ghost"
-            onClick={() => void saveRef.current(true)}
-            loading={saveState === "saving"}
+            size="icon-sm"
+            variant={showLayers ? "secondary" : "ghost"}
+            aria-label={t("toolbar.layersPanel")}
+            aria-pressed={showLayers}
+            onClick={toggleLayers}
           >
-            <Save />
-            {t("toolbar.save")}
+            <PanelLeft />
           </Button>
+        </Tooltip>
+        <Tooltip content={t("toolbar.inspectorPanel")}>
+          <Button
+            size="icon-sm"
+            variant={showInspector ? "secondary" : "ghost"}
+            aria-label={t("toolbar.inspectorPanel")}
+            aria-pressed={showInspector}
+            onClick={toggleInspector}
+          >
+            <PanelRight />
+          </Button>
+        </Tooltip>
+        <Tooltip content={focus ? t("toolbar.exitFullscreen") : t("toolbar.fullscreen")}>
+          <Button
+            size="icon-sm"
+            variant={focus ? "secondary" : "ghost"}
+            aria-label={focus ? t("toolbar.exitFullscreen") : t("toolbar.fullscreen")}
+            aria-pressed={focus}
+            onClick={() => setFocus(!focus)}
+          >
+            {focus ? <Minimize2 /> : <Maximize2 />}
+          </Button>
+        </Tooltip>
+        <div className="ml-auto flex flex-wrap items-center gap-2">
+          <Tooltip content={t("toolbar.saveHint")}>
+            <Button
+              size="icon-sm"
+              variant="ghost"
+              aria-label={t("toolbar.save")}
+              onClick={() => void saveRef.current(true)}
+              loading={saveState === "saving"}
+            >
+              <Save />
+            </Button>
+          </Tooltip>
           <Button
             size="sm"
             variant="secondary"
@@ -718,8 +790,11 @@ export function Workspace({ session, body, modelTarget, onClose }: WorkspaceProp
         </div>
       ) : null}
 
-      <div className="grid h-[calc(100vh-180px)] min-h-[520px] grid-cols-[248px_minmax(0,1fr)_268px] gap-3">
-        <GlassCard interactive={false} className="flex min-h-0 flex-col">
+      <div
+        className={cn("grid gap-3", focus ? "min-h-0 flex-1" : "h-[calc(100vh-180px)] min-h-[520px]")}
+        style={{ gridTemplateColumns: workspaceColumns(showLayers, showInspector) }}
+      >
+        <GlassCard interactive={false} className={cn("flex min-h-0 flex-col", !showLayers && "hidden")}>
           <LayersPanel
             layers={doc.layers}
             selectedId={selectedId}
@@ -862,7 +937,7 @@ export function Workspace({ session, body, modelTarget, onClose }: WorkspaceProp
           ) : null}
         </GlassCard>
 
-        <GlassCard interactive={false} className="flex min-h-0 flex-col">
+        <GlassCard interactive={false} className={cn("flex min-h-0 flex-col", !showInspector && "hidden")}>
           <div className="flex items-center justify-between px-3 pt-3 pb-1">
             <h2 className="text-[13px] font-semibold">
               {selected ? t("inspector.title") : t("inspector.documentTitle")}

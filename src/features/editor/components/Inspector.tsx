@@ -213,6 +213,8 @@ export function Inspector({ layer, base, modes, aspect, actions }: InspectorProp
                 ["Shift ⟳", "rotate"],
                 ["Shift", "constrain"],
                 ["Alt", "noSnap"],
+                ["F11", "fullscreen"],
+                ["Ctrl \\", "panels"],
               ] as const
             ).map(([keys, key]) => (
               <li key={key} className="flex items-center justify-between gap-2">

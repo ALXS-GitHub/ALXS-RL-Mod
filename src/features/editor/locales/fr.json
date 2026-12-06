@@ -36,7 +36,12 @@
     "redo": "Rétablir (Ctrl+Y)",
     "save": "Enregistrer",
     "savePack": "Enregistrer comme pack",
-    "apply": "Appliquer en jeu"
+    "apply": "Appliquer en jeu",
+    "layersPanel": "Panneau des calques",
+    "inspectorPanel": "Panneau des propriétés",
+    "fullscreen": "Plein écran (F11)",
+    "exitFullscreen": "Quitter le plein écran (F11 ou Échap)",
+    "saveHint": "Enregistrer (Ctrl+S)"
   },
   "save": {
     "new": "Nouveau",
@@ -155,7 +160,9 @@
     "scale": "Redimensionner le calque",
     "rotate": "Tourner le calque",
     "constrain": "Proportions / axe / 15°",
-    "noSnap": "Sans aimantation, depuis le centre"
+    "noSnap": "Sans aimantation, depuis le centre",
+    "fullscreen": "Plein écran",
+    "panels": "Afficher / masquer les panneaux"
   },
   "pack": {
     "saveTitle": "Enregistrer comme pack",

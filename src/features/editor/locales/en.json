@@ -36,7 +36,12 @@
     "redo": "Redo (Ctrl+Y)",
     "save": "Save",
     "savePack": "Save as pack",
-    "apply": "Apply in game"
+    "apply": "Apply in game",
+    "layersPanel": "Layers panel",
+    "inspectorPanel": "Properties panel",
+    "fullscreen": "Full screen (F11)",
+    "exitFullscreen": "Exit full screen (F11 or Esc)",
+    "saveHint": "Save (Ctrl+S)"
   },
   "save": {
     "new": "New",
@@ -155,7 +160,9 @@
     "scale": "Scale the layer",
     "rotate": "Rotate the layer",
     "constrain": "Keep proportions / axis / 15°",
-    "noSnap": "No snapping, resize from centre"
+    "noSnap": "No snapping, resize from centre",
+    "fullscreen": "Full screen",
+    "panels": "Show / hide the panels"
   },
   "pack": {
     "saveTitle": "Save as pack",
