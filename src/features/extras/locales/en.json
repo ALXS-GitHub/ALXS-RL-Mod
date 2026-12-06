@@ -1,27 +1,11 @@
 {
   "eyebrow": "System",
   "title": "Extras",
-  "subtitle": "Your local replays and a read-only look at BakkesMod.",
+  "subtitle": "A read-only look at BakkesMod.",
   "replays": {
     "title": "Replays",
-    "count_one": "{{count}} replay",
-    "count_other": "{{count}} replays",
-    "search": "Search name, map, player",
-    "refresh": "Refresh",
-    "openFolder": "Open folder",
-    "reveal": "Show in folder",
-    "noMatch": "No replay matches",
-    "empty": "No replays yet",
-    "emptyHint": "Save a replay at the end of a match and it will show up here.",
-    "more": "Show more ({{count}})",
-    "cols": {
-      "name": "Name",
-      "map": "Map",
-      "score": "Score",
-      "duration": "Duration",
-      "date": "Saved",
-      "size": "Size"
-    }
+    "moved": "Replays have their own page: search, rename, favourites and advanced stats.",
+    "open": "Open replays"
   },
   "bakkes": {
     "detected": "Detected",

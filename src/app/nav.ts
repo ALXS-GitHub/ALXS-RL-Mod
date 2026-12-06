@@ -1,6 +1,7 @@
 import {
   Activity,
   Brush,
+  Clapperboard,
   Gamepad2,
   House,
   Layers,
@@ -146,11 +147,28 @@ export const NAV: readonly NavItem[] = [
     ],
   },
   {
+    to: "/replays",
+    labelKey: "nav.replays",
+    icon: Clapperboard,
+    section: "stats",
+    keywords: [
+      "replays",
+      "replay",
+      "rediffusion",
+      "rename",
+      "renommer",
+      "possession",
+      "boost",
+      "heatmap",
+      "ballchasing",
+    ],
+  },
+  {
     to: "/extras",
     labelKey: "nav.extras",
     icon: Puzzle,
     section: "system",
-    keywords: ["replays", "bakkesmod"],
+    keywords: ["bakkesmod"],
   },
   {
     to: "/settings",

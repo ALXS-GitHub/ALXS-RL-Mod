@@ -1,0 +1,185 @@
+{
+  "eyebrow": "Stats",
+  "title": "Replays",
+  "subtitle": "Tes replays enregistrés : retrouve-les, renomme-les, trie-les et analyse-les. Tout reste sur ce PC.",
+  "count_one": "{{count}} replay",
+  "count_other": "{{count}} replays",
+  "shown": "{{shown}} sur {{total}}",
+  "indexing": "Lecture des nouveaux replays… {{done}} / {{total}}",
+  "unnamed": "Replay sans nom",
+  "unreadable": "Replay illisible",
+  "empty": "Aucun replay pour l'instant",
+  "emptyHint": "Sauvegarde un replay à la fin d'un match et il apparaîtra ici.",
+  "noFolder": "Aucun dossier de replays trouvé (Documents › My Games › Rocket League › TAGame › DemosEpic ou Demos).",
+  "noMatch": "Aucun replay ne correspond à ces filtres",
+  "vs": "contre",
+  "filters": {
+    "search": "Rechercher un nom, joueur, carte, tag",
+    "allModes": "Toutes les playlists",
+    "allMaps": "Toutes les cartes",
+    "allResults": "Tous les résultats",
+    "allTags": "Tous les tags",
+    "favorites": "Favoris",
+    "from": "Du",
+    "to": "Au",
+    "reset": "Réinitialiser les filtres",
+    "unknownMode": "Inconnue",
+    "sort": "Trier",
+    "ascending": "Croissant",
+    "descending": "Décroissant"
+  },
+  "sort": {
+    "date": "Date",
+    "duration": "Durée",
+    "score": "Buts",
+    "name": "Nom"
+  },
+  "results": {
+    "win": "Victoire",
+    "loss": "Défaite",
+    "draw": "Nul"
+  },
+  "matchTypes": {
+    "Online": "En ligne",
+    "Private": "Match privé",
+    "Tournament": "Tournoi",
+    "Offline": "Hors ligne",
+    "Season": "Saison",
+    "Lan": "LAN"
+  },
+  "playlists": {
+    "1": "Duel",
+    "2": "Doubles",
+    "3": "Standard",
+    "4": "Chaos",
+    "6": "Match privé",
+    "10": "Duel classé",
+    "11": "Doubles classé",
+    "13": "Standard classé",
+    "15": "Snow Day",
+    "17": "Hoops",
+    "18": "Rumble",
+    "22": "Tournoi",
+    "23": "Dropshot",
+    "27": "Hoops classé",
+    "28": "Rumble classé",
+    "29": "Dropshot classé",
+    "30": "Snow Day classé",
+    "34": "Tournoi"
+  },
+  "playlistId": "Playlist {{id}}",
+  "cols": {
+    "name": "Nom",
+    "mode": "Playlist",
+    "map": "Carte",
+    "score": "Score",
+    "duration": "Durée",
+    "date": "Date"
+  },
+  "actions": {
+    "favorite": "Ajouter aux favoris",
+    "unfavorite": "Retirer des favoris",
+    "rename": "Renommer",
+    "reveal": "Afficher dans le dossier",
+    "delete": "Supprimer",
+    "back": "Tous les replays"
+  },
+  "rename": {
+    "title": "Renommer le replay",
+    "description": "Le nouveau nom est écrit dans le fichier du replay : le jeu l'affiche aussi. Ferme Rocket League avant.",
+    "label": "Nom",
+    "done": "Replay renommé"
+  },
+  "delete": {
+    "title": "Supprimer ce replay ?",
+    "description": "« {{name}} » part dans la corbeille de Windows : tu pourras encore le restaurer.",
+    "confirm": "Mettre à la corbeille",
+    "done": "Replay mis à la corbeille"
+  },
+  "tags": {
+    "title": "Tags",
+    "add": "Ajouter un tag",
+    "remove": "Retirer le tag {{tag}}",
+    "none": "Aucun tag"
+  },
+  "detail": {
+    "forfeit": "Abandon",
+    "scoreboard": "Tableau des scores",
+    "savedBy": "Enregistré par {{name}}",
+    "goals": "Buts",
+    "blue": "Bleu",
+    "orange": "Orange",
+    "analysing": "Analyse du replay…",
+    "analysingHint": "Le match est décodé une fois sur ce PC, puis gardé en cache.",
+    "noNetwork": "Les données du match n'ont pas pu être décodées : seul le tableau des scores est disponible.",
+    "statsNote": "Jeu en cours uniquement (sans compte à rebours ni célébrations de but) : {{time}}."
+  },
+  "board": {
+    "player": "Joueur",
+    "score": "Score",
+    "goals": "Buts",
+    "assists": "Passes D.",
+    "saves": "Arrêts",
+    "shots": "Tirs",
+    "touches": "Touches",
+    "demos": "Démos",
+    "bot": "Bot"
+  },
+  "possession": {
+    "title": "Possession",
+    "hint": "Temps pendant lequel la balle appartient au dernier joueur qui l'a touchée.",
+    "time": "Possession",
+    "share": "Part",
+    "touches": "Touches"
+  },
+  "boost": {
+    "title": "Boost",
+    "average": "Boost moyen",
+    "collected": "Ramassé",
+    "collectedHint": "En % d'un réservoir plein : 100 = un réservoir complet.",
+    "big": "Gros pads",
+    "small": "Petits pads",
+    "wasted": "Gaspillé",
+    "wastedHint": "Boost offert par les pads qui ne tenait plus dans le réservoir.",
+    "atFull": "Pris à 100",
+    "empty": "Temps à 0",
+    "full": "Temps à 100"
+  },
+  "movement": {
+    "title": "Déplacements",
+    "speed": "Vitesse moyenne",
+    "supersonic": "Supersonique",
+    "distance": "Distance",
+    "split": "Sol / air / murs",
+    "ground": "Sol",
+    "air": "Air",
+    "wall": "Murs"
+  },
+  "positioning": {
+    "title": "Placement",
+    "thirds": "Tiers du terrain",
+    "defensive": "Défense",
+    "neutral": "Milieu",
+    "offensive": "Attaque",
+    "behind": "Derrière la balle",
+    "distance": "Distance moyenne à la balle"
+  },
+  "demos": {
+    "title": "Démolitions",
+    "inflicted": "Infligées",
+    "taken": "Subies",
+    "none": "Aucune démolition dans ce match.",
+    "event": "{{attacker}} a démoli {{victim}}",
+    "unknownAttacker": "Quelqu'un"
+  },
+  "heatmap": {
+    "title": "Carte de chaleur",
+    "hint": "Où la voiture a passé son temps de jeu. But bleu en bas.",
+    "cell": "{{share}} du temps"
+  },
+  "units": {
+    "kmh": "{{value}} km/h",
+    "km": "{{value}} km",
+    "m": "{{value}} m"
+  }
+}
