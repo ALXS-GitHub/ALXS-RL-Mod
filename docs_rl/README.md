@@ -14,6 +14,8 @@ reference and are **not** documentation of the current code — see
   full-colour decals *are* possible file-only. The working approach uses the stock
   `Body_Paintable_Diffuse_Mat` material (`1_Diffuse_Skin` art + `2_Diffuse_Skin_Mask` zones),
   see `src-tauri/src/decals/`.
+- `cross_body_decals.md` — hybrid decals on Venom / Road Hog / Esper from the Octane donor
+  (import re-pointing, body ids, load-order risk).
 - `diag/` — throwaway Python probes used during that research (paths are examples).
 
 No game file, extracted texture or encryption key is stored here.

@@ -51,7 +51,7 @@ src-tauri/
   resources/keys/        keys.txt (AES keys for cooked packages, gitignored)
   src/base/              errors, paths, config, fs helpers, security, logging
   src/game/              install detection, process watcher, fingerprint
-  src/upk/               cooked package engine (summary, AES, names, chunks, textures)
+  src/upk/               cooked package engine (summary, AES, names, chunks, textures, renames, import re-pointing)
   src/catalog/           local catalog (disk scan + product list)
   src/swap/              item swap engine (+ manifest, restore)
   src/presets/           loadout presets (+ share codes, random)
@@ -128,6 +128,8 @@ upk::recolor::recolor_patch(&Package, &Body, Target, ColorMode) -> (StreamPatch,
 swap::texture_color::neutralize(bytes, ring, cooked, package, Target) -> NeutralTextures  // colour textures neutral (or baked) in our own .tfc
 upk::Package::{open, header_bytes, seal}                         // seal = re-encrypt CTR chunks (fully encrypted packages)
 upk::rename::can_decrypt(&[u8], &KeyRing) -> bool
+upk::repoint::{ImportRepoint, repoint_imports(&mut Package, &Body, &[ImportRepoint], spare_exports: &[&str]) -> Result<RepointReport, UpkError>}  // move imports to other object paths, same file size
+decals::cross_body::retarget(donor: Vec<u8>, &KeyRing, &Retarget, body_id) -> AppResult<Retargeted>  // a decal cooked for one body, pointed at another
 upk::chunks::{ChunkedBody}                                        // read/patch RL chunked-zlib blocks
 upk::package::Body::export_pos(&Export) -> Option<usize>          // via the header's compressed-chunk table
 upk::material::texture_params(&Package, &Body) -> Vec<TextureParam> // MIC texture parameter bindings
@@ -346,7 +348,18 @@ failures: {feature, message}[], checkedAt: RFC3339 }`, emitted on
   ids of the old full-path scheme still resolve. Bodies and donors
   (`decals::targets`): Octane (paintable GaleFire + hybrid ClassyLady),
   Dominus (hybrid copystripes), Fennec (hybrid bugbite); targets are each
-  body's Flames/Stripes/Stars. Hybrid = stock `Body_Paintable_Diffuse_Mat`:
+  body's Flames/Stripes/Stars. Venom (31), Road Hog (25) and Esper (1317)
+  have no native hybrid donor: they use ClassyLady **cross-body**
+  (`decals::cross_body`, `targets::Retarget`, ARM-11) — its imports of the
+  Octane body textures (`Diffuse`, `BodyMasks`, `CurvaturePack`) and chassis
+  MIC are moved to the target body's objects (`upk::repoint`; names placed
+  in freed slots, the donor's own texture exports renamed `Texture2D_<n>`
+  when room is short) and `ProductAssetReferenceBody_TA.ProductID` set to
+  the target body; targets Venom/Road Hog Flames + Stripes, Esper Neo,
+  Pegasus, Kaiju, Mouse Cat, Shank (Super F3 left out: its name is longer
+  than the donor's). Built and checked offline, untested in game; the
+  imports resolve only when the body package is loaded first
+  (`docs_rl/cross_body_decals.md`). Hybrid = stock `Body_Paintable_Diffuse_Mat`:
   zone mask R = primary, G = accent, black = art colours; cache
   `AlxsDecal.tfc`; validated in game on the Octane 2026-09-27. AlphaConsole
   masks are converted by `decals::convert`. The renamed donor is re-encrypted
