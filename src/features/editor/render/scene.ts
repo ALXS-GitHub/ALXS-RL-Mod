@@ -86,6 +86,8 @@ export class EditorScene {
   private home = { position: new THREE.Vector3(3, 1.6, 4), target: new THREE.Vector3() };
   private frame = 0;
   private resizeObserver: ResizeObserver;
+  /** Camera still on its home framing (no orbit/zoom since the last reset). */
+  private atHome = true;
   private disposed = false;
   private down: { x: number; y: number; taken: boolean; moved: boolean } | null = null;
   private cleanup: (() => void)[] = [];
@@ -165,6 +167,9 @@ export class EditorScene {
     this.controls.zoomSpeed = 0.8;
     this.controls.rotateSpeed = 0.7;
     this.controls.addEventListener("change", () => this.requestRender());
+    this.controls.addEventListener("start", () => {
+      this.atHome = false;
+    });
 
     this.resizeObserver = new ResizeObserver(() => this.resize());
     this.resizeObserver.observe(container);
@@ -241,7 +246,11 @@ export class EditorScene {
     const box = new THREE.Box3().setFromObject(this.model);
     const sphere = box.getBoundingSphere(new THREE.Sphere());
     const r = Math.max(sphere.radius, 0.1);
-    const dist = (r / Math.sin(THREE.MathUtils.degToRad(this.camera.fov / 2))) * 1.02;
+    // Fit the bounding sphere in the narrower of the two fields of view, so a
+    // tall, narrow pane (split view) does not crop the car.
+    const vHalf = THREE.MathUtils.degToRad(this.camera.fov / 2);
+    const hHalf = Math.atan(Math.tan(vHalf) * this.camera.aspect);
+    const dist = (r / Math.sin(Math.min(vHalf, hHalf))) * 1.04;
     const dir = new THREE.Vector3(0.62, 0.36, 0.7).normalize();
     this.home.target.copy(sphere.center);
     this.home.position.copy(sphere.center).addScaledVector(dir, dist);
@@ -254,6 +263,7 @@ export class EditorScene {
   }
 
   resetView() {
+    this.atHome = true;
     this.camera.position.copy(this.home.position);
     this.controls.target.copy(this.home.target);
     this.controls.update();
@@ -356,6 +366,8 @@ export class EditorScene {
     this.renderer.setSize(w, h, false);
     this.camera.aspect = w / h;
     this.camera.updateProjectionMatrix();
+    // Keep the car framed when the pane changes size, unless the user moved the camera.
+    if (this.atHome) this.frameModel();
     this.requestRender();
   }
 

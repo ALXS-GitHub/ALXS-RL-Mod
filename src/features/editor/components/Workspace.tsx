@@ -652,6 +652,22 @@ export function Workspace({ session, body, modelTarget, onClose }: WorkspaceProp
             <Redo2 />
           </Button>
         </Tooltip>
+        {has3d ? (
+          <>
+            <div className="mx-1 h-5 w-px bg-line" />
+            <Segmented
+              size="sm"
+              value={view}
+              onValueChange={setView}
+              options={[
+                { value: "3d", label: t("view.3d"), icon: <Box /> },
+                { value: "split", label: t("view.split"), icon: <Columns2 /> },
+                { value: "2d", label: t("view.2d"), icon: <Square /> },
+              ]}
+              aria-label={t("view.label")}
+            />
+          </>
+        ) : null}
         <div className="ml-auto flex flex-wrap items-center gap-2">
           <Button
             size="sm"
@@ -836,23 +852,6 @@ export function Workspace({ session, body, modelTarget, onClose }: WorkspaceProp
               {t("flat.hint")}
             </p>
           </div>
-
-          {has3d ? (
-            <div className="absolute top-2 right-2 z-10 rounded-[8px] border border-line bg-black/45 p-0.5 backdrop-blur-md">
-              <Segmented
-                size="sm"
-                value={view}
-                onValueChange={setView}
-                options={[
-                  { value: "3d", label: t("view.3d"), icon: <Box /> },
-                  { value: "split", label: t("view.split"), icon: <Columns2 /> },
-                  { value: "2d", label: t("view.2d"), icon: <Square /> },
-                ]}
-                aria-label={t("view.label")}
-                className="border-0 bg-transparent"
-              />
-            </div>
-          ) : null}
 
           {placingLayer ? (
             <div className="absolute inset-x-0 bottom-3 z-10 flex justify-center">
