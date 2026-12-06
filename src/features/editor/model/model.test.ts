@@ -19,6 +19,10 @@ import { canRedo, canUndo, historyReducer, initHistory } from "./history";
 import { artColor, gameColor, luminance, ZONE_COLOR } from "./zones";
 
 describe("document", () => {
+  it("imports images in their own colours (fixed)", () => {
+    expect(makeImageLayer("logo", "logo.png", { w: 0.2, h: 0.2 }).mode).toBe("fixed");
+  });
+
   it("starts with the team colour as base coat on cars, a fixed colour on the ball", () => {
     expect(newDoc("decal", 23).base.mode).toBe("team");
     const ball = newDoc("ball", 23);
