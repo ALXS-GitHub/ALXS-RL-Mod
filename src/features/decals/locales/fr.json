@@ -12,7 +12,7 @@
     "step1": "Choisis un pack qui fournit un masque de zones de couleur (le PNG « Skin »).",
     "step2": "Choisis lequel de tes decals il remplace — tu dois posséder ce decal.",
     "step3": "Équipe ce decal en jeu : les formes du pack prennent tes couleurs principale et d'accent.",
-    "limit": "Les packs avec une image l'affichent en vraies couleurs hors des zones de couleur (les packs AlphaConsole peuvent être convertis). Octane uniquement pour l'instant."
+    "limit": "Les packs avec une image l'affichent en vraies couleurs hors des zones de couleur (les packs AlphaConsole peuvent être convertis). Octane, Dominus, Fennec, Venom, Road Hog et Esper."
   },
   "blocked": {
     "game": "Rocket League est introuvable — indique son dossier dans les Réglages.",
@@ -51,7 +51,7 @@
     "slot": "Remplace ton decal",
     "equipHint": "Équipe « {{decal}} » sur {{body}} en jeu pour le voir.",
     "noMask": "Ce pack n'a pas de masque de zones (PNG Skin), il ne peut donc pas être utilisé en mode peignable.",
-    "bodyUnsupported": "La carrosserie {{body}} n'est pas encore prise en charge — Octane uniquement pour l'instant.",
+    "bodyUnsupported": "La carrosserie {{body}} n'est pas encore prise en charge (prises en charge : Octane, Dominus, Fennec, Venom, Road Hog, Esper).",
     "apply": "Appliquer",
     "openFolder": "Afficher dans l'Explorateur"
   },
@@ -75,7 +75,7 @@
   },
   "stage": {
     "badge": "Expérimental",
-    "notice": "Validé en jeu sur l'Octane. La Dominus et la Fennec utilisent leurs propres donneurs et ne sont pas encore testées en jeu."
+    "notice": "Validé en jeu sur l'Octane. La Dominus et la Fennec utilisent leurs propres donneurs ; la Venom, le Road Hog et l'Esper reprennent celui de l'Octane, rebranché sur leur carrosserie. Ces cinq-là ne sont pas encore testées en jeu."
   },
   "import": {
     "banner_one": "{{count}} pack AlphaConsole n'est pas encore dans la bibliothèque de l'app.",

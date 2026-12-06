@@ -12,7 +12,7 @@
     "step1": "Pick a pack that ships a colour-zone mask (the \"Skin\" PNG).",
     "step2": "Choose which of your decals it replaces — you must own that decal.",
     "step3": "Equip that decal in game: the pack's shapes take your primary and accent colours.",
-    "limit": "Packs with an image show it in its own colours outside the colour zones (AlphaConsole packs can be converted). Octane only for now."
+    "limit": "Packs with an image show it in its own colours outside the colour zones (AlphaConsole packs can be converted). Octane, Dominus, Fennec, Venom, Road Hog and Esper."
   },
   "blocked": {
     "game": "Rocket League was not found — set its folder in Settings.",
@@ -51,7 +51,7 @@
     "slot": "Replaces your decal",
     "equipHint": "Equip \"{{decal}}\" on {{body}} in game to see it.",
     "noMask": "This pack has no colour-zone mask (Skin PNG), so it can't be used in paintable mode.",
-    "bodyUnsupported": "The {{body}} body is not supported yet — Octane only for now.",
+    "bodyUnsupported": "The {{body}} body is not supported yet (supported: Octane, Dominus, Fennec, Venom, Road Hog, Esper).",
     "apply": "Apply",
     "openFolder": "Show in Explorer"
   },
@@ -75,7 +75,7 @@
   },
   "stage": {
     "badge": "Experimental",
-    "notice": "Validated in game on the Octane. Dominus and Fennec use their own donors and are not tested in game yet."
+    "notice": "Validated in game on the Octane. Dominus and Fennec use their own donors; Venom, Road Hog and Esper reuse the Octane donor pointed at their body. Those five are not tested in game yet."
   },
   "import": {
     "banner_one": "{{count}} AlphaConsole pack isn't in the app's library yet.",
