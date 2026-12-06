@@ -7,6 +7,7 @@ pub mod game;
 // engine slice
 pub mod ball;
 pub mod decals;
+pub mod editor;
 pub mod palette;
 pub mod upk;
 
@@ -91,7 +92,7 @@ pub fn run() {
             // Order matters: the game watcher and key ring first, integrity
             // last (it inspects what the other modules restored).
             type Init = fn(&tauri::AppHandle) -> base::AppResult<()>;
-            let inits: [(&str, Init); 13] = [
+            let inits: [(&str, Init); 14] = [
                 ("game", game::init),
                 ("upk", upk::init),
                 ("catalog", catalog::init),
@@ -100,6 +101,7 @@ pub fn run() {
                 ("palette", palette::init),
                 ("decals", decals::init),
                 ("ball", ball::init),
+                ("editor", editor::init),
                 ("maps", maps::init),
                 ("stats", stats::init),
                 ("extras", extras::init),
@@ -149,6 +151,14 @@ pub fn run() {
             ball::commands::ball_apply,
             ball::commands::ball_remove,
             ball::commands::ball_import_alphaconsole,
+            editor::commands::editor_targets,
+            editor::commands::editor_projects_list,
+            editor::commands::editor_project_load,
+            editor::commands::editor_project_save,
+            editor::commands::editor_project_delete,
+            editor::commands::editor_import_image,
+            editor::commands::editor_save_render,
+            editor::commands::editor_export,
             // catalog: catalog, swaps, presets, integrity
             catalog::commands::catalog_get,
             catalog::commands::catalog_refresh,
