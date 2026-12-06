@@ -158,20 +158,34 @@ export function Workspace({ session, body, modelTarget, onClose }: WorkspaceProp
   const focus = useUi((s) => s.focusMode);
   const setUiFocus = useUi((s) => s.setFocusMode);
   const { showLayers, showInspector, toggleLayers, toggleInspector, togglePanels } = useEditorLayout();
+  // The window is maximised while the app chrome is hidden, then put back as
+  // it was. (Not OS full screen: on this undecorated window it could leave
+  // the mouse stuck.)
+  const maximisedByUs = useRef(false);
   const setFocus = useCallback(
     (on: boolean) => {
       setUiFocus(on);
-      // The window itself goes full screen too; the app chrome is hidden either way.
-      if (isTauri)
-        void getCurrentWindow()
-          .setFullscreen(on)
+      if (!isTauri) return;
+      const win = getCurrentWindow();
+      if (on) {
+        void win
+          .isMaximized()
+          .then((max) => {
+            if (max) return;
+            maximisedByUs.current = true;
+            return win.maximize();
+          })
           .catch(() => undefined);
+      } else if (maximisedByUs.current) {
+        maximisedByUs.current = false;
+        void win.unmaximize().catch(() => undefined);
+      }
     },
     [setUiFocus],
   );
   const focusRef = useRef(focus);
   focusRef.current = focus;
-  // Leaving the editor (back to projects, another page) leaves full screen.
+  // Leaving the editor (back to projects, another page) leaves full-window mode.
   useEffect(() => () => setFocus(false), [setFocus]);
   const [view, setView] = useState<ViewMode>("split");
   const [pass, setPass] = useState<ComposePass>("preview");

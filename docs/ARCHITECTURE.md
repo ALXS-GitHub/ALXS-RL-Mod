@@ -325,7 +325,8 @@ to the foundation owner, who merges them.
   desktop tool, not a landing page.
 - Full-window pages: `useUi().focusMode` hides the title bar, sidebar and
   active mods panel (reset on every route change by `AppShell`). The editor
-  uses it with the window's own full screen (`setFullscreen`, F11 / Esc) and
+  uses it (F11 / Esc) and maximises the window meanwhile (not OS full screen:
+  on the undecorated window it could leave the mouse stuck), and
   remembers its side panels in `features/editor/layout.ts`.
 - Opening folders: `revealItemInDir` from `@tauri-apps/plugin-opener` only
   (`openPath` is not granted: it could execute files).
