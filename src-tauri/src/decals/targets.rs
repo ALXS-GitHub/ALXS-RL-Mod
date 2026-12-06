@@ -308,6 +308,12 @@ const UNIVERSAL_TARGETS: &[TargetSpec] = &[
         "skin_autogentlemates_00",
         "autogentlemates",
     ),
+    target(
+        "universal-ssg",
+        "Spacestation Gaming (2025)",
+        "skin_autospacestationgaming_00",
+        "autospacestationgaming",
+    ),
 ];
 
 pub const DONORS: &[DonorSpec] = &[
@@ -385,9 +391,12 @@ pub const DONORS: &[DonorSpec] = &[
         paintable: None,
         hybrid: None,
         universal: Some(Donor {
-            file: "skin_autobds_00_SF.upk",
-            package: "skin_autobds_00",
-            pattern: "autobds",
+            // The longest name of the family: every target is then an
+            // in-place, shorter rename (a longer one would have to recycle
+            // name slots the material uses, see `docs_rl/cross_body_decals.md`).
+            file: "skin_autospacestationgaming_00_SF.upk",
+            package: "skin_autospacestationgaming_00",
+            pattern: "autospacestationgaming",
             retarget: None,
         }),
         targets: UNIVERSAL_TARGETS,

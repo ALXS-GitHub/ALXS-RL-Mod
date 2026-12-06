@@ -385,7 +385,15 @@ pub fn build_swap(
     // Package renames (re-pointing when longer), then the cache name
     // (padded in place: the body references it by index).
     if !spec.renames.is_empty() {
-        rename::rename_in_header(&mut pkg, &body.data, spec.renames)?;
+        let risky = rename::rename_in_header(&mut pkg, &body.data, spec.renames)?;
+        if !risky.is_empty() {
+            // Overwriting a name the package body uses (a material parameter,
+            // a property) breaks the decal in game: refuse instead.
+            return Err(AppError::Unsupported(format!(
+                "this decal slot's name does not fit the donor package (it would overwrite {})",
+                risky.join(", ")
+            )));
+        }
         pkg.refresh_names();
     }
     let table = pkg.names.clone();
@@ -633,5 +641,57 @@ mod tests {
         assert_eq!(raw.len() as u32, mips[0].elem_count);
         let decoded = texture::decode(PixelFormat::Dxt5, 8, 8, &raw).unwrap();
         assert_eq!(decoded.get_pixel(3, 3).0[0], 255);
+    }
+
+    /// Every donor → target package rename must fit without recycling a name
+    /// slot the donor's body uses (that is what broke Esper's Super F3).
+    /// `RL_COOKED=<CookedPCConsole> ALXS_KEYS=<keys.txt> cargo test --release
+    /// renames_never_recycle_used_slots -- --ignored --nocapture`
+    #[test]
+    #[ignore = "needs the game files and keys"]
+    fn renames_never_recycle_used_slots() {
+        let (Ok(cooked), Ok(keys)) = (std::env::var("RL_COOKED"), std::env::var("ALXS_KEYS"))
+        else {
+            return;
+        };
+        let cooked = std::path::PathBuf::from(cooked);
+        let ring = KeyRing::from_text(&std::fs::read_to_string(keys).unwrap(), None);
+        let mut failures = Vec::new();
+        let mut checked = 0;
+        for d in crate::decals::targets::DONORS {
+            // Cross-body donors are re-pointed first: covered by `cross_body`.
+            let donors = [d.hybrid.as_ref(), d.universal.as_ref()];
+            for donor in donors
+                .into_iter()
+                .flatten()
+                .filter(|x| x.retarget.is_none())
+            {
+                let Ok(bytes) = std::fs::read(cooked.join(donor.file)) else {
+                    continue;
+                };
+                let Ok(pkg) = Package::open(bytes.clone(), &ring) else {
+                    continue;
+                };
+                let body = pkg.body().unwrap();
+                for t in d.targets {
+                    let mut p = Package::open(bytes.clone(), &ring).unwrap();
+                    checked += 1;
+                    let renames = crate::decals::targets::hybrid_renames(donor, t);
+                    match rename::rename_in_header(&mut p, &body.data, &renames) {
+                        Ok(risky) if risky.is_empty() => {}
+                        Ok(risky) => {
+                            failures.push(format!("{} -> {}: {risky:?}", donor.package, t.package))
+                        }
+                        Err(e) => failures.push(format!("{} -> {}: {e}", donor.package, t.package)),
+                    }
+                }
+            }
+        }
+        for f in &failures {
+            println!("{f}");
+        }
+        println!("{checked} donor -> target renames checked");
+        assert!(checked > 0, "no donor package could be opened");
+        assert!(failures.is_empty(), "{} unsafe renames", failures.len());
     }
 }
