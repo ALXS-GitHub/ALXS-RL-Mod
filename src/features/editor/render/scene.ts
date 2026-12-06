@@ -3,6 +3,7 @@ import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
 import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
 import type { Vec } from "../model/geometry";
 import { ZONE_SHADER } from "../model/zones";
+import { fitDistance } from "./framing";
 
 /**
  * The editor's 3D viewport: a car (GLB from `models_get`) or the ball, with
@@ -246,12 +247,8 @@ export class EditorScene {
     const box = new THREE.Box3().setFromObject(this.model);
     const sphere = box.getBoundingSphere(new THREE.Sphere());
     const r = Math.max(sphere.radius, 0.1);
-    // Fit the bounding sphere in the narrower of the two fields of view, so a
-    // tall, narrow pane (split view) does not crop the car.
-    const vHalf = THREE.MathUtils.degToRad(this.camera.fov / 2);
-    const hHalf = Math.atan(Math.tan(vHalf) * this.camera.aspect);
-    const dist = (r / Math.sin(Math.min(vHalf, hHalf))) * 1.04;
     const dir = new THREE.Vector3(0.62, 0.36, 0.7).normalize();
+    const dist = fitDistance(box, sphere.center, dir, this.camera.fov, this.camera.aspect, 1.08);
     this.home.target.copy(sphere.center);
     this.home.position.copy(sphere.center).addScaledVector(dir, dist);
     this.camera.near = Math.max(0.005, dist / 100);
