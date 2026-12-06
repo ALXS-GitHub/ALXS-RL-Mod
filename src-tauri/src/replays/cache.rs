@@ -66,7 +66,9 @@ pub fn remove(replay: &Path) {
 pub fn prune(replays: &[PathBuf]) {
     let Ok(d) = dir() else { return };
     let keep: HashSet<PathBuf> = replays.iter().map(|r| file_for(&d, r)).collect();
-    let Ok(entries) = std::fs::read_dir(&d) else { return };
+    let Ok(entries) = std::fs::read_dir(&d) else {
+        return;
+    };
     for e in entries.flatten() {
         let p = e.path();
         if p.extension().is_some_and(|x| x == "json") && !keep.contains(&p) {

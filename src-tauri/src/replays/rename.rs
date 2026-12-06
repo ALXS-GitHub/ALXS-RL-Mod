@@ -165,7 +165,10 @@ pub fn rename_bytes(data: &[u8], name: &str) -> Result<Vec<u8>, RenameError> {
         .ok_or(RenameError::Malformed)?;
     let header = &data[8..header_end];
 
-    let mut w = Walker { buf: header, pos: 0 };
+    let mut w = Walker {
+        buf: header,
+        pos: 0,
+    };
     let major = w.i32()?;
     let minor = w.i32()?;
     if major > 865 && minor > 17 {
@@ -319,7 +322,17 @@ pub(crate) mod tests {
         let names: Vec<_> = r.properties.iter().map(|(k, _)| k.as_str()).collect();
         assert_eq!(names.iter().filter(|k| **k == "ReplayName").count(), 1);
         // Property order is kept.
-        assert_eq!(names, ["TeamSize", "bForfeit", "PlayerStats", "ReplayName", "RecordFPS", "MapName"]);
+        assert_eq!(
+            names,
+            [
+                "TeamSize",
+                "bForfeit",
+                "PlayerStats",
+                "ReplayName",
+                "RecordFPS",
+                "MapName"
+            ]
+        );
     }
 
     #[test]

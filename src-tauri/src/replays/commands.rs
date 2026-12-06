@@ -23,7 +23,9 @@ struct IndexProgress {
     total: usize,
 }
 
-async fn blocking<T: Send + 'static>(f: impl FnOnce() -> AppResult<T> + Send + 'static) -> AppResult<T> {
+async fn blocking<T: Send + 'static>(
+    f: impl FnOnce() -> AppResult<T> + Send + 'static,
+) -> AppResult<T> {
     tauri::async_runtime::spawn_blocking(f)
         .await
         .map_err(|e| AppError::Internal(e.to_string()))?
@@ -35,7 +37,11 @@ pub async fn replays_list(app: AppHandle) -> AppResult<ReplayList> {
         let list = listing::list(&|done, total| {
             let _ = app.emit(EVENT_INDEX, IndexProgress { done, total });
         })?;
-        let paths: Vec<PathBuf> = list.replays.iter().map(|r| PathBuf::from(&r.path)).collect();
+        let paths: Vec<PathBuf> = list
+            .replays
+            .iter()
+            .map(|r| PathBuf::from(&r.path))
+            .collect();
         cache::prune(&paths);
         Ok(list)
     })

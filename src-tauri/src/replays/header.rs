@@ -95,7 +95,9 @@ fn team_of(p: Option<&HeaderProp>) -> u8 {
     // Int in recent replays, `Byte { ETeam, Blue/Orange }` in some old ones.
     match p {
         Some(HeaderProp::Int(t)) => u8::from(*t == 1),
-        Some(HeaderProp::Byte { value: Some(v), .. }) => u8::from(v.ends_with("Orange") || v == "1"),
+        Some(HeaderProp::Byte { value: Some(v), .. }) => {
+            u8::from(v.ends_with("Orange") || v == "1")
+        }
         _ => 0,
     }
 }
@@ -131,7 +133,9 @@ fn players(props: &[(String, HeaderProp)]) -> Vec<HeaderPlayer> {
                 assists: int(prop(row, "Assists")).unwrap_or(0),
                 saves: int(prop(row, "Saves")).unwrap_or(0),
                 shots: int(prop(row, "Shots")).unwrap_or(0),
-                bot: prop(row, "bBot").and_then(HeaderProp::as_bool).unwrap_or(false),
+                bot: prop(row, "bBot")
+                    .and_then(HeaderProp::as_bool)
+                    .unwrap_or(false),
                 platform,
             })
         })
@@ -153,7 +157,11 @@ fn goals(props: &[(String, HeaderProp)], fps: f32) -> Vec<HeaderGoal> {
 
 /// Result for `team` given the final score.
 pub fn result_for(team: u8, blue: i32, orange: i32) -> MatchResult {
-    let (own, other) = if team == 0 { (blue, orange) } else { (orange, blue) };
+    let (own, other) = if team == 0 {
+        (blue, orange)
+    } else {
+        (orange, blue)
+    };
     match own.cmp(&other) {
         std::cmp::Ordering::Greater => MatchResult::Win,
         std::cmp::Ordering::Less => MatchResult::Loss,

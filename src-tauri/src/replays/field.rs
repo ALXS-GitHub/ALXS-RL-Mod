@@ -91,7 +91,11 @@ fn dist2(a: [f32; 2], x: f32, y: f32) -> f32 {
 /// boost gained decides: more than a small pad can give means a big one.
 pub fn classify_pad(pos: [f32; 3], gained: Option<f32>) -> Pad {
     let (x, y) = (pos[0], pos[1]);
-    let nearest = |pads: &[[f32; 2]]| pads.iter().map(|p| dist2(*p, x, y)).fold(f32::MAX, f32::min);
+    let nearest = |pads: &[[f32; 2]]| {
+        pads.iter()
+            .map(|p| dist2(*p, x, y))
+            .fold(f32::MAX, f32::min)
+    };
     let big = nearest(&BIG_PADS);
     let small = nearest(&SMALL_PADS);
     let r2 = PAD_MATCH_RADIUS * PAD_MATCH_RADIUS;

@@ -161,15 +161,31 @@ pub fn detect_touches(tl: &Timeline) -> Vec<Touch> {
     let mut last: Option<(usize, f32)> = None;
     for fi in 1..tl.frames.len() {
         let (prev, cur) = (&tl.frames[fi - 1], &tl.frames[fi]);
-        let (Some(b0), Some(b1)) = (prev.ball, cur.ball) else { continue };
-        let dv = norm([b1.vel[0] - b0.vel[0], b1.vel[1] - b0.vel[1], b1.vel[2] - b0.vel[2]]);
+        let (Some(b0), Some(b1)) = (prev.ball, cur.ball) else {
+            continue;
+        };
+        let dv = norm([
+            b1.vel[0] - b0.vel[0],
+            b1.vel[1] - b0.vel[1],
+            b1.vel[2] - b0.vel[2],
+        ]);
         if dv < HIT_DELTA_V {
             continue;
         }
         let mut best: Option<(f32, usize)> = None;
         for p in 0..tl.players.len() {
-            let d_now = cur.cars.get(p).copied().flatten().map(|c| dist(c.pos, b1.pos));
-            let d_before = prev.cars.get(p).copied().flatten().map(|c| dist(c.pos, b0.pos));
+            let d_now = cur
+                .cars
+                .get(p)
+                .copied()
+                .flatten()
+                .map(|c| dist(c.pos, b1.pos));
+            let d_before = prev
+                .cars
+                .get(p)
+                .copied()
+                .flatten()
+                .map(|c| dist(c.pos, b0.pos));
             let d = match (d_now, d_before) {
                 (Some(a), Some(b)) => a.min(b),
                 (Some(a), None) | (None, Some(a)) => a,
@@ -221,7 +237,9 @@ pub fn boost(tl: &Timeline, player: usize) -> BoostStats {
     let mut weighted = 0.0f32;
     let mut time = 0.0f32;
     for f in tl.frames.iter().filter(|f| f.active) {
-        let Some(Some(car)) = f.cars.get(player) else { continue };
+        let Some(Some(car)) = f.cars.get(player) else {
+            continue;
+        };
         time += f.dt;
         weighted += f.dt * f32::from(car.boost);
         if car.boost == 0 {
@@ -261,7 +279,11 @@ pub fn boost(tl: &Timeline, player: usize) -> BoostStats {
 }
 
 /// Movement, positioning, played time and heatmap for one player.
-pub fn movement_and_positioning(tl: &Timeline, player: usize, team: u8) -> (MovementStats, PositioningStats, f32, Vec<u16>) {
+pub fn movement_and_positioning(
+    tl: &Timeline,
+    player: usize,
+    team: u8,
+) -> (MovementStats, PositioningStats, f32, Vec<u16>) {
     let mut m = MovementStats::default();
     let mut p = PositioningStats::default();
     let mut played = 0.0f32;
@@ -269,7 +291,9 @@ pub fn movement_and_positioning(tl: &Timeline, player: usize, team: u8) -> (Move
     let mut ball_dist = 0.0f32;
     let mut heat = vec![0.0f32; field::HEAT_COLS * field::HEAT_ROWS];
     for f in tl.frames.iter().filter(|f| f.active) {
-        let Some(Some(car)) = f.cars.get(player) else { continue };
+        let Some(Some(car)) = f.cars.get(player) else {
+            continue;
+        };
         let dt = f.dt;
         played += dt;
         let speed = norm(car.vel);
@@ -307,7 +331,13 @@ pub fn movement_and_positioning(tl: &Timeline, player: usize, team: u8) -> (Move
     let max = heat.iter().copied().fold(0.0f32, f32::max);
     let heatmap = heat
         .iter()
-        .map(|v| if max > 0.0 { (v / max * 1000.0).round() as u16 } else { 0 })
+        .map(|v| {
+            if max > 0.0 {
+                (v / max * 1000.0).round() as u16
+            } else {
+                0
+            }
+        })
         .collect();
     (m, p, played, heatmap)
 }
@@ -474,7 +504,17 @@ mod tests {
     fn possession_follows_touches_and_resets_at_stoppages() {
         // 10 active frames, 2 inactive, 5 active.
         let frames: Vec<_> = (0..17)
-            .map(|i| frame(i, !(10..12).contains(&i), 0.0, vec![car(0.0, -100.0, 17.0, 0.0, 0), car(0.0, 100.0, 17.0, 0.0, 0)]))
+            .map(|i| {
+                frame(
+                    i,
+                    !(10..12).contains(&i),
+                    0.0,
+                    vec![
+                        car(0.0, -100.0, 17.0, 0.0, 0),
+                        car(0.0, 100.0, 17.0, 0.0, 0),
+                    ],
+                )
+            })
             .collect();
         let tl = Timeline {
             players: two_players(),
@@ -482,9 +522,18 @@ mod tests {
             ..Timeline::default()
         };
         let touches = [
-            Touch { frame: 2, player: 0 },
-            Touch { frame: 6, player: 1 },
-            Touch { frame: 14, player: 0 },
+            Touch {
+                frame: 2,
+                player: 0,
+            },
+            Touch {
+                frame: 6,
+                player: 1,
+            },
+            Touch {
+                frame: 14,
+                player: 0,
+            },
         ];
         let p = possession(&tl, &touches);
         // Blue: frames 2..=5 (4) + 14..=16 (3); orange: 6..=9 (4), reset at 10.
@@ -502,8 +551,15 @@ mod tests {
     #[test]
     fn touches_come_from_ball_velocity_jumps_near_a_car() {
         // Blue car at y = -150, orange at y = +150, ball at 0.
-        let cars = || vec![car(0.0, -150.0, 17.0, 0.0, 0), car(0.0, 150.0, 17.0, 0.0, 0)];
-        let vys = [0.0, 0.0, 1500.0, 1500.0, 1510.0, -900.0, -900.0, 400.0, 400.0];
+        let cars = || {
+            vec![
+                car(0.0, -150.0, 17.0, 0.0, 0),
+                car(0.0, 150.0, 17.0, 0.0, 0),
+            ]
+        };
+        let vys = [
+            0.0, 0.0, 1500.0, 1500.0, 1510.0, -900.0, -900.0, 400.0, 400.0,
+        ];
         let mut frames: Vec<_> = vys
             .iter()
             .enumerate()
@@ -530,7 +586,16 @@ mod tests {
         // Frame 4 (+10 uu/s) is gravity noise; frame 7 is a bounce.
         assert_eq!(
             detect_touches(&tl),
-            vec![Touch { frame: 2, player: 0 }, Touch { frame: 5, player: 1 }]
+            vec![
+                Touch {
+                    frame: 2,
+                    player: 0
+                },
+                Touch {
+                    frame: 5,
+                    player: 1
+                }
+            ]
         );
     }
 
@@ -540,7 +605,12 @@ mod tests {
         let frames: Vec<_> = vys
             .iter()
             .enumerate()
-            .map(|(i, vy)| with_ball_velocity(frame(i, true, 0.0, vec![car(0.0, -150.0, 17.0, 0.0, 0)]), *vy))
+            .map(|(i, vy)| {
+                with_ball_velocity(
+                    frame(i, true, 0.0, vec![car(0.0, -150.0, 17.0, 0.0, 0)]),
+                    *vy,
+                )
+            })
             .collect();
         let tl = Timeline {
             players: vec![two_players().remove(0)],
@@ -569,11 +639,29 @@ mod tests {
             frames,
             pickups: vec![
                 // Big pad from 0: +100 %.
-                Pickup { frame: 4, player: 0, before: 0, after: Some(255), pos: [3072.0, -4096.0, 17.0] },
+                Pickup {
+                    frame: 4,
+                    player: 0,
+                    before: 0,
+                    after: Some(255),
+                    pos: [3072.0, -4096.0, 17.0],
+                },
                 // Small pad at full: entirely wasted.
-                Pickup { frame: 5, player: 0, before: 255, after: Some(255), pos: [0.0, 1024.0, 17.0] },
+                Pickup {
+                    frame: 5,
+                    player: 0,
+                    before: 255,
+                    after: Some(255),
+                    pos: [0.0, 1024.0, 17.0],
+                },
                 // Small pad, tank not full after: the whole 12 %.
-                Pickup { frame: 7, player: 0, before: 100, after: Some(120), pos: [0.0, -1024.0, 17.0] },
+                Pickup {
+                    frame: 7,
+                    player: 0,
+                    before: 100,
+                    after: Some(120),
+                    pos: [0.0, -1024.0, 17.0],
+                },
             ],
             ..Timeline::default()
         };
@@ -591,10 +679,10 @@ mod tests {
     fn movement_and_positioning_split_time() {
         let frames = vec![
             frame(0, true, 0.0, vec![car(0.0, -3000.0, 17.0, 2300.0, 0)]), // ground, def, behind, supersonic
-            frame(1, true, 0.0, vec![car(0.0, 0.0, 800.0, 1000.0, 0)]),   // air, neutral, ahead (y = ball)
+            frame(1, true, 0.0, vec![car(0.0, 0.0, 800.0, 1000.0, 0)]), // air, neutral, ahead (y = ball)
             frame(2, true, 0.0, vec![car(4090.0, 3000.0, 500.0, 0.0, 0)]), // wall, offensive, ahead
-            frame(3, false, 0.0, vec![car(0.0, 0.0, 17.0, 0.0, 0)]),     // not counted
-            frame(4, true, 0.0, vec![None]),                               // demolished
+            frame(3, false, 0.0, vec![car(0.0, 0.0, 17.0, 0.0, 0)]),    // not counted
+            frame(4, true, 0.0, vec![None]),                            // demolished
         ];
         let tl = Timeline {
             players: vec![two_players().remove(0)],
@@ -604,8 +692,14 @@ mod tests {
         let (m, p, played, heat) = movement_and_positioning(&tl, 0, 0);
         assert!(close(played, 0.3));
         assert!(close(m.supersonic_seconds, 0.1));
-        assert!(close(m.ground_seconds, 0.1) && close(m.air_seconds, 0.1) && close(m.wall_seconds, 0.1));
-        assert!(close(m.average_speed, (2300.0 + 1000.0) / 3.0), "{}", m.average_speed);
+        assert!(
+            close(m.ground_seconds, 0.1) && close(m.air_seconds, 0.1) && close(m.wall_seconds, 0.1)
+        );
+        assert!(
+            close(m.average_speed, (2300.0 + 1000.0) / 3.0),
+            "{}",
+            m.average_speed
+        );
         assert!(close(p.defensive_third_seconds, 0.1));
         assert!(close(p.neutral_third_seconds, 0.1));
         assert!(close(p.offensive_third_seconds, 0.1));
@@ -625,14 +719,26 @@ mod tests {
         // Blue (closer) hits the ball at frame 1.
         let frames: Vec<_> = (0..5)
             .map(|i| {
-                let f = frame(i, true, 0.0, vec![car(0.0, -100.0, 17.0, 0.0, 0), car(0.0, 200.0, 17.0, 0.0, 0)]);
+                let f = frame(
+                    i,
+                    true,
+                    0.0,
+                    vec![
+                        car(0.0, -100.0, 17.0, 0.0, 0),
+                        car(0.0, 200.0, 17.0, 0.0, 0),
+                    ],
+                );
                 with_ball_velocity(f, if i == 0 { 0.0 } else { 1000.0 })
             })
             .collect();
         let tl = Timeline {
             players,
             frames,
-            demos: vec![Demo { frame: 3, attacker: Some(1), victim: 0 }],
+            demos: vec![Demo {
+                frame: 3,
+                attacker: Some(1),
+                victim: 0,
+            }],
             playlist_id: Some(13),
             ..Timeline::default()
         };
@@ -647,8 +753,14 @@ mod tests {
         assert_eq!(s.playlist_id, Some(13));
         assert_eq!(s.players.len(), 2);
         let blue = &s.players[0];
-        assert_eq!((blue.goals, blue.score, blue.touches, blue.demos_taken), (2, 300, 1, 1));
-        assert_eq!(s.players[1].touches, 4, "the game's counter wins over detection");
+        assert_eq!(
+            (blue.goals, blue.score, blue.touches, blue.demos_taken),
+            (2, 300, 1, 1)
+        );
+        assert_eq!(
+            s.players[1].touches, 4,
+            "the game's counter wins over detection"
+        );
         assert_eq!(s.players[1].demos_inflicted, 1);
         assert_eq!(s.teams[0].goals, 2);
         assert_eq!(s.demos[0].attacker.as_deref(), Some("Orange"));

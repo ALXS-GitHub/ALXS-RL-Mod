@@ -334,7 +334,9 @@ pub fn extract(replay: &Replay) -> Option<Timeline> {
         for na in &frame.new_actors {
             let a = arch_at(na.object_id);
             // Keyframes re-announce live actors: keep their state.
-            let keep = actors.get(&na.actor_id.0).is_some_and(|cur| cur.arch() == a);
+            let keep = actors
+                .get(&na.actor_id.0)
+                .is_some_and(|cur| cur.arch() == a);
             if !keep {
                 actors.insert(na.actor_id.0, Actor::new(a));
             }
@@ -350,7 +352,10 @@ pub fn extract(replay: &Replay) -> Option<Timeline> {
             match (kind, &u.attribute) {
                 (Attr::Other, _) => {}
                 (Attr::StateName, Attribute::Int(i)) => {
-                    state_name = usize::try_from(*i).ok().and_then(|i| replay.names.get(i)).cloned();
+                    state_name = usize::try_from(*i)
+                        .ok()
+                        .and_then(|i| replay.names.get(i))
+                        .cloned();
                 }
                 (Attr::ScoredOn, Attribute::Byte(team)) => {
                     let now = (*team <= 1).then_some(*team);
@@ -370,11 +375,15 @@ pub fn extract(replay: &Replay) -> Option<Timeline> {
                 (Attr::Demolish, attribute) => {
                     let pair = match attribute {
                         Attribute::Demolish(d) => Some((d.attacker.0, d.victim.0)),
-                        Attribute::DemolishExtended(d) => Some((d.attacker.actor.0, d.victim.actor.0)),
+                        Attribute::DemolishExtended(d) => {
+                            Some((d.attacker.actor.0, d.victim.actor.0))
+                        }
                         Attribute::DemolishFx(d) => Some((d.attacker.0, d.victim.0)),
                         _ => None,
                     };
-                    let Some((attacker, victim)) = pair else { continue };
+                    let Some((attacker, victim)) = pair else {
+                        continue;
+                    };
                     let fresh = matches!(actors.get(&victim), Some(Actor::Car(c)) if !c.demolished);
                     if let (true, Some(v)) = (fresh, car_player(&actors, victim)) {
                         tl.demos.push(Demo {
@@ -387,7 +396,13 @@ pub fn extract(replay: &Replay) -> Option<Timeline> {
                         }
                     }
                 }
-                _ => apply_actor_update(&mut actors, u.actor_id.0, kind, &u.attribute, &mut pad_takers),
+                _ => apply_actor_update(
+                    &mut actors,
+                    u.actor_id.0,
+                    kind,
+                    &u.attribute,
+                    &mut pad_takers,
+                ),
             }
         }
 
@@ -428,7 +443,9 @@ pub fn extract(replay: &Replay) -> Option<Timeline> {
                         }
                     }
                 }
-                Actor::Ball(Some(body), sleeping) if ball.is_none() => ball = Some((*body, *sleeping)),
+                Actor::Ball(Some(body), sleeping) if ball.is_none() => {
+                    ball = Some((*body, *sleeping))
+                }
                 _ => {}
             }
         }
@@ -443,11 +460,15 @@ pub fn extract(replay: &Replay) -> Option<Timeline> {
                 Some(Actor::Car(c)) => pri_player(&actors, c.pri),
                 _ => None,
             };
-            let Some(Actor::Car(c)) = actors.get_mut(&id) else { continue };
+            let Some(Actor::Car(c)) = actors.get_mut(&id) else {
+                continue;
+            };
             if driver.is_some() {
                 c.player = driver;
             }
-            let (Some(player), Some(body)) = (driver, c.body) else { continue };
+            let (Some(player), Some(body)) = (driver, c.body) else {
+                continue;
+            };
             if c.demolished {
                 continue;
             }
@@ -463,8 +484,12 @@ pub fn extract(replay: &Replay) -> Option<Timeline> {
 
         // Pads taken this frame.
         for car in pad_takers.drain(..) {
-            let Some(player) = car_player(&actors, car) else { continue };
-            let Some(Actor::Car(c)) = actors.get(&car) else { continue };
+            let Some(player) = car_player(&actors, car) else {
+                continue;
+            };
+            let Some(Actor::Car(c)) = actors.get(&car) else {
+                continue;
+            };
             tl.pickups.push(Pickup {
                 frame: fi,
                 player,
@@ -473,7 +498,10 @@ pub fn extract(replay: &Replay) -> Option<Timeline> {
                     .or_else(|| car_boost.get(&car))
                     .copied()
                     .unwrap_or(0),
-                after: boost_fresh.contains(&car).then(|| car_boost.get(&car).copied()).flatten(),
+                after: boost_fresh
+                    .contains(&car)
+                    .then(|| car_boost.get(&car).copied())
+                    .flatten(),
                 pos: c.body.map(|b| b.pos).unwrap_or([f32::MAX; 3]),
             });
         }
@@ -553,7 +581,9 @@ fn apply_actor_update(
     attribute: &Attribute,
     pad_takers: &mut Vec<i32>,
 ) {
-    let Some(actor) = actors.get_mut(&id) else { return };
+    let Some(actor) = actors.get_mut(&id) else {
+        return;
+    };
     match (actor, kind, attribute) {
         (Actor::Pri(p), Attr::PlayerName, Attribute::String(s)) => p.name = Some(s.clone()),
         (Actor::Pri(p), Attr::PriTeam, Attribute::ActiveActor(a)) => {
@@ -611,9 +641,18 @@ mod tests {
         assert_eq!(arch_of("Archetypes.Ball.Ball_Default"), Arch::Ball);
         assert_eq!(arch_of("Archetypes.Car.Car_Default"), Arch::Car);
         assert_eq!(arch_of("Archetypes.Teams.Team1"), Arch::Team(1));
-        assert_eq!(arch_of("cs_p.TheWorld:PersistentLevel.VehiclePickup_Boost_TA_12"), Arch::Pad);
-        assert_eq!(attr_of("TAGame.PRI_TA:BallTouches"), Attr::Counter(CounterKind::Touches));
-        assert_eq!(attr_of("TAGame.Car_TA:ReplicatedDemolishExtended"), Attr::Demolish);
+        assert_eq!(
+            arch_of("cs_p.TheWorld:PersistentLevel.VehiclePickup_Boost_TA_12"),
+            Arch::Pad
+        );
+        assert_eq!(
+            attr_of("TAGame.PRI_TA:BallTouches"),
+            Attr::Counter(CounterKind::Touches)
+        );
+        assert_eq!(
+            attr_of("TAGame.Car_TA:ReplicatedDemolishExtended"),
+            Attr::Demolish
+        );
         assert_eq!(attr_of("Engine.Actor:bHidden"), Attr::Other);
     }
 

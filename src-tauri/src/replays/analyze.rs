@@ -28,8 +28,9 @@ pub fn stats_for(path: &Path) -> AppResult<ReplayStats> {
         return Ok(hit);
     }
     let started = std::time::Instant::now();
-    let stats = stats_from_bytes(&data)
-        .map_err(|e| AppError::Unsupported(format!("replay network data could not be decoded: {e}")))?;
+    let stats = stats_from_bytes(&data).map_err(|e| {
+        AppError::Unsupported(format!("replay network data could not be decoded: {e}"))
+    })?;
     tracing::debug!(?path, ms = started.elapsed().as_millis(), "replay analysed");
     if let Err(err) = cache::put(path, crc, &stats) {
         tracing::warn!(%err, "replay stats not cached");
@@ -64,7 +65,11 @@ mod tests {
             match (&summary, stats_from_bytes(&data)) {
                 (Ok(sum), Ok(st)) => {
                     full += 1;
-                    let pads: u32 = st.players.iter().map(|p| p.boost.big_pads + p.boost.small_pads).sum();
+                    let pads: u32 = st
+                        .players
+                        .iter()
+                        .map(|p| p.boost.big_pads + p.boost.small_pads)
+                        .sum();
                     let poss: f32 = st.teams.iter().map(|t| t.possession_seconds).sum();
                     println!(
                         "OK   {name} {:?} pl={:?} players={} active={:.0}s poss={:.0}s pads={} demos={}",
@@ -83,7 +88,10 @@ mod tests {
                         );
                     }
                     assert!(st.active_seconds > 0.0, "{name}: no live play");
-                    assert!(poss <= st.active_seconds + 0.5, "{name}: possession > play time");
+                    assert!(
+                        poss <= st.active_seconds + 0.5,
+                        "{name}: possession > play time"
+                    );
                 }
                 (Ok(_), Err(e)) => {
                     header_only += 1;
@@ -95,7 +103,10 @@ mod tests {
                 }
             }
         }
-        println!("{} replays: {full} full, {header_only} header only, {failed} failed", files.len());
+        println!(
+            "{} replays: {full} full, {header_only} header only, {failed} failed",
+            files.len()
+        );
         assert_eq!(failed, 0);
     }
 
@@ -113,7 +124,10 @@ mod tests {
             .filter(|p| p.extension().is_some_and(|e| e == "replay"))
         {
             let data = std::fs::read(&f).unwrap();
-            let replay = boxcars::ParserBuilder::new(&data).must_parse_network_data().parse().unwrap();
+            let replay = boxcars::ParserBuilder::new(&data)
+                .must_parse_network_data()
+                .parse()
+                .unwrap();
             let tl = timeline::extract(&replay).unwrap();
             let detected = stats::detect_touches(&tl);
             for (i, p) in tl.players.iter().enumerate() {
@@ -132,11 +146,16 @@ mod tests {
                 }
             }
         }
-        println!("game vs detected — touches {touches:?}, pad pickups {pads:?}, demolitions {demos:?}");
+        println!(
+            "game vs detected — touches {touches:?}, pad pickups {pads:?}, demolitions {demos:?}"
+        );
         let ratio = |x: [i64; 2]| x[1] as f64 / x[0].max(1) as f64;
         assert!((0.8..1.2).contains(&ratio(pads)), "pickups off: {pads:?}");
         assert!((0.8..1.2).contains(&ratio(demos)), "demos off: {demos:?}");
-        assert!((0.6..1.4).contains(&ratio(touches)), "touches off: {touches:?}");
+        assert!(
+            (0.6..1.4).contains(&ratio(touches)),
+            "touches off: {touches:?}"
+        );
     }
 
     /// Renames a copy of each local replay in a temp dir and re-parses it
@@ -170,7 +189,11 @@ mod tests {
                 .map(str::to_owned);
             // Same name back = byte-identical file (our encoding matches the game's).
             if let Some(b) = before.as_deref().filter(|b| b.is_ascii() && b.trim() == *b) {
-                assert_eq!(crate::replays::rename::rename_bytes(&data, b).unwrap(), data, "{f:?}");
+                assert_eq!(
+                    crate::replays::rename::rename_bytes(&data, b).unwrap(),
+                    data,
+                    "{f:?}"
+                );
             }
             let out = crate::replays::rename::rename_bytes(&data, "ALXS test — renommé").unwrap();
             crate::base::fsx::write_atomic(&copy, &out).unwrap();
@@ -182,7 +205,14 @@ mod tests {
                 .parse()
                 .unwrap();
             assert_eq!(full.network_frames.unwrap().frames.len(), {
-                boxcars::ParserBuilder::new(&data).must_parse_network_data().parse().unwrap().network_frames.unwrap().frames.len()
+                boxcars::ParserBuilder::new(&data)
+                    .must_parse_network_data()
+                    .parse()
+                    .unwrap()
+                    .network_frames
+                    .unwrap()
+                    .frames
+                    .len()
             });
             n += 1;
         }
