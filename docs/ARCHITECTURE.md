@@ -391,8 +391,12 @@ failures: {feature, message}[], checkedAt: RFC3339 }`, emitted on
   masks are converted by `decals::convert`. The renamed donor is re-encrypted
   with the target's AES key: the game picks the key from the package name.
   Universal packs (`BodyID` -1, `1_Diffuse_Skin` + `TrimSheet`) replace an
-  esports 2025 universal decal from donor `skin_autobds_00` (cache
-  `AlxsUniv*`). All go through `decals::pipeline::build_swap`, which moves
+  esports 2025 universal decal (12 teams) from donor
+  `skin_autospacestationgaming_00`, the longest name of the family, so every
+  target is an in-place rename (cache `AlxsUniv*`). `build_swap` refuses a
+  rename that would recycle a name slot the package body uses (it used to
+  only warn: with the old `skin_autobds_00` donor, 8 of the 11 universal
+  targets overwrote material parameter names). All go through `decals::pipeline::build_swap`, which moves
   every other texture of the hijacked cache into ours (read from the stock
   `.tfc` via `game::tfc`).
 - **Distribution**: first launch shows a welcome dialog (what the app does,

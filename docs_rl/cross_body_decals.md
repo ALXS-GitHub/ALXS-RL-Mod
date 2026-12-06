@@ -85,7 +85,15 @@ Esper's **Super F3** (`Skin_NeoBike_FormulaIII`) is not offered: its name is
 one character longer than the donor's, and the re-pointed package name took
 `TrimSheet1Mirrored_Opacity`, a slot the body uses (`rename::apply_all` falls
 back to such slots with a warning). Universal targets longer than
-`skin_autobds_00` go through the same fallback — worth checking.
+`skin_autobds_00` hit the same fallback: checked 2026-12-06, 8 of 11 of them
+overwrote `TertiaryMaterial_Color`, `TeamFinishToApply`,
+`TertiaryMaterial_ControlA` or `TrimSheet1Mirrored_Opacity`. Fixed by taking
+the longest-named universal (`skin_autospacestationgaming_00`, same 38
+imports / 112 exports) as donor, and `pipeline::build_swap` now refuses any
+rename that recycles a slot the body uses. Real-file check:
+`cargo test renames_never_recycle_used_slots -- --ignored` (with `RL_COOKED`,
+`ALXS_KEYS`). Karmine Corp (`skin_autokarminegroup_00`) is not a target: no
+key opens it yet.
 
 ## Offline checks (pass)
 
