@@ -9,6 +9,7 @@ reference and are **not** documentation of the current code — see
 - `item_recolor.md` — which colours of an item are data (particles, material instances) and can be recoloured.
 - `palette.md` — `TAGame.upk` colour palettes (current approach).
 - `lethamyr_maps_approach.md` — how community maps replace an arena.
+- `replay_stats.md` — `.replay` files: header, CRC / rename, network stream quirks, and how the advanced stats are computed.
 - `custom_decals*.md`, `mic_diffuse_binding_finding.md`, `startup_upk_body_mic.md`,
   `rl_decal_shader_*.md` — **historical** (May 2026). Several conclusions in them are wrong:
   full-colour decals *are* possible file-only. The working approach uses the stock

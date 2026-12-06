@@ -63,7 +63,8 @@ src-tauri/
   src/market/            marketplace: AlphaConsole + RL-Designer decal/ball packs → libraries
   src/stats/             Stats API (ini + websocket), session tracker, overlay, hooks
   src/personal/          personal edition only (`--features personal`): MMR via tracker.gg
-  src/extras/            replays, BakkesMod (offline) detection, launch
+  src/extras/            BakkesMod (offline) detection, launch
+  src/replays/           local replays: list, in-game rename, recycle bin, favourites/tags, advanced stats (boxcars)
   src/multi/             modded multiplayer: Tailscale status, BakkesMod RCON → Rocket Plugin, invite codes
 ```
 
@@ -83,6 +84,7 @@ src-tauri/
 | `decals/` | decals | library config, generated TFC sidecars |
 | `maps/` | maps | map library (one folder per map) |
 | `stats/` | stats | session history |
+| `replays/` | replays | `index.json` (parsed summaries by path + size + mtime), `meta.json` (favourites, tags by replay id), `stats/<file>.json` (advanced stats, keyed by content CRC + `STATS_VERSION`) |
 
 ## Write layer — the only way to touch the game install
 
@@ -198,8 +200,16 @@ Errors always serialize as `{ kind: string, message: string }`.
 - `tracker_session() -> SessionState` · `tracker_reset()` · `tracker_history() -> Vec<MatchRecord>` (every recorded match, oldest first, from `stats/history.jsonl`; records carry `startedAt`, `playlistId` (Stats API `Game.PlaylistId`) and `teamSize` since 2026-09-29; the Stats tab aggregates them in `features/tracker/history.ts`)
 - Personal edition only (`--features personal`, `docs/PERSONAL_EDITION.md`): `mmr_lookup(platform, player) -> MmrProfile` (refused with `RatingsDisabled` until `tracker.onlineRatings` is on) · `ratings_state() -> RatingsState` · event `personal://ratings`. The tracker calls the personal edition only through `stats::hooks`.
 - `overlay_open()` · `overlay_close()`
-- `replays_list() -> Vec<ReplayFile>` · `bakkesmod_status() -> BakkesStatus`
+- `bakkesmod_status() -> BakkesStatus`
 - events `maps://download`, `stats://event`, `tracker://session`
+
+### replays (replays, see `docs_rl/replay_stats.md`)
+- `replays_list() -> ReplayList` (`folders` + `replays: ReplayEntry[]`: file, size, mtime, `summary` (header: id, name, map, date, match type, team size, score, duration, forfeit, local player/team/result, players' scoreboard, goals; `playlistId` from the network stream) or `error`, `meta`). New / changed files are parsed in parallel with boxcars and cached in `replays/index.json`; progress on event `replays://index` (`{ done, total }`).
+- `replays_stats(path) -> ReplayStats` — network stream decoded → `replays::timeline` → pure `replays::stats` (possession, boost, movement, positioning, demolitions, heatmap); cached per file.
+- `replays_rename(path, name) -> ReplayEntry` — in-game rename: rewrites the `ReplayName` header property (inserted when missing) and the header CRC (`boxcars::crc`), content untouched, verified by re-parsing with every CRC checked, written atomically, mtime kept; refused with `GameRunning` while the game runs.
+- `replays_delete(paths) -> u32` — to the Windows recycle bin (`trash`).
+- `replays_meta_update(id, patch: { favorite?, tags? }) -> ReplayMeta`.
+- Every `path` must be a `.replay` directly inside `Documents\My Games\Rocket League\TAGame\{DemosEpic,Demos}` (`replays::listing::resolve`). The replay folders are the user's documents, not the game install: `game::writer` does not apply.
 
 ### modded multiplayer (multi, see `docs/MULTIPLAYER.md`)
 - `multi_status() -> MultiStatus` (`tailscale` from `tailscale status --json`, `bakkes` setup incl. Rocket Plugin + RCON, game state, port 7777, `smartAppControl` read from the registry: `off`/`on`/`evaluation`/`unknown`)
@@ -240,7 +250,7 @@ Errors always serialize as `{ kind: string, message: string }`.
 | foundation | `base/`, `game/` (minus launch), `lib.rs`, configs | `app/`, `components/`, `lib/`, `stores/`, `styles/`, `features/home`, `features/settings` |
 | engine | `upk/`, `palette/`, `decals/` | `features/palette`, `features/decals` |
 | catalog | `catalog/`, `swap/`, `presets/`, `integrity/` | `features/items`, `features/presets` |
-| play | `maps/`, `stats/`, `extras/`, `multi/` | `features/maps`, `features/play` (launch), `features/multi` (modded multiplayer), `features/tracker` (session, overlay; MMR in `src/personal`, personal edition only), `features/extras` |
+| play | `maps/`, `stats/`, `extras/`, `multi/`, `replays/` | `features/maps`, `features/play` (launch), `features/multi` (modded multiplayer), `features/tracker` (session, overlay; MMR in `src/personal`, personal edition only), `features/replays`, `features/extras` |
 
 Slices never edit files owned by another slice. Needed changes to shared
 files (`lib.rs`, `Cargo.toml`, `package.json`, `components/ui`) are reported
