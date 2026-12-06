@@ -19,9 +19,15 @@ export function AppShell() {
   const { t } = useTranslation();
   const pathname = useRouterState({ select: (s) => s.location.pathname });
   const setModsPanelOpen = useUi((s) => s.setModsPanelOpen);
+  const focusMode = useUi((s) => s.focusMode);
+  const setFocusMode = useUi((s) => s.setFocusMode);
 
   // The active mods panel unfolds on pages that change game files, folds elsewhere.
   useEffect(() => setModsPanelOpen(modifiesGame(pathname)), [pathname, setModsPanelOpen]);
+  // Full-window mode belongs to the page that asked for it.
+  useEffect(() => {
+    if (pathname) setFocusMode(false);
+  }, [pathname, setFocusMode]);
 
   // Background integrity checks (startup / after a game update) surface here.
   useTauriEvent(EVENTS.integrityReport, integrityReportSchema, (report) => {
@@ -39,13 +45,13 @@ export function AppShell() {
       <AuroraCanvas />
       <div className="grain" aria-hidden />
       <FxBridge />
-      <TitleBar />
+      {focusMode ? null : <TitleBar />}
       <div className="flex min-h-0 flex-1">
-        <Sidebar />
+        {focusMode ? null : <Sidebar />}
         <main key={pathname} className="@container relative min-w-0 flex-1 overflow-y-auto overflow-x-hidden">
           <Outlet />
         </main>
-        <ActiveModsPanel />
+        {focusMode ? null : <ActiveModsPanel />}
         <WelcomeDialog />
         <UpdateDialog />
       </div>

@@ -12,12 +12,16 @@ interface UiState {
   presetToEdit: string | null;
   /** Bumped by "Check for updates" (Settings); the update dialog listens. */
   updateCheck: number;
+  /** A page (the editor) took the whole window: no title bar, sidebar or
+   * active mods panel. Reset when the route changes (see AppShell). */
+  focusMode: boolean;
   toggleSidebar: () => void;
   setCommandOpen: (open: boolean) => void;
   setModsPanelOpen: (open: boolean) => void;
   editSwap: (id: string | null) => void;
   editPreset: (id: string | null) => void;
   requestUpdateCheck: () => void;
+  setFocusMode: (on: boolean) => void;
 }
 
 export const useUi = create<UiState>()(
@@ -29,12 +33,14 @@ export const useUi = create<UiState>()(
       swapToEdit: null,
       presetToEdit: null,
       updateCheck: 0,
+      focusMode: false,
       toggleSidebar: () => set((s) => ({ sidebarCollapsed: !s.sidebarCollapsed })),
       setCommandOpen: (commandOpen) => set({ commandOpen }),
       setModsPanelOpen: (modsPanelOpen) => set({ modsPanelOpen }),
       editSwap: (swapToEdit) => set({ swapToEdit }),
       editPreset: (presetToEdit) => set({ presetToEdit }),
       requestUpdateCheck: () => set((s) => ({ updateCheck: s.updateCheck + 1 })),
+      setFocusMode: (focusMode) => set({ focusMode }),
     }),
     { name: "alxs-ui", partialize: (s) => ({ sidebarCollapsed: s.sidebarCollapsed }) },
   ),
