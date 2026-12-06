@@ -7,10 +7,13 @@
 //!   and zone mask replace those of a donor built on the stock
 //!   `Body_Paintable_Diffuse_Mat`; masked zones take the player's colours,
 //!   the rest shows the art in its own colours. Validated in game
-//!   (2026-09-27, Octane on the Stars slot).
+//!   (2026-09-27, Octane on the Stars slot). Bodies without a native donor
+//!   (Venom, Road Hog, Esper) use the Octane one re-pointed at their body
+//!   ([`cross_body`]).
 
 pub mod commands;
 pub mod convert;
+pub mod cross_body;
 pub mod engine;
 pub mod import;
 pub mod library;

@@ -8,7 +8,9 @@
 //!   `Body_Paintable_Diffuse_Mat` without forced colours, so the colour
 //!   pickers stay active (Octane: ClassyLady, validated 2026-09-27). Donors
 //!   were found with a scan of every `skin_<codename>_*_SF.upk` that runs the
-//!   real pipeline on it; Venom, Road Hog and Esper have none.
+//!   real pipeline on it; Venom, Road Hog and Esper have none (Venom's only
+//!   one, Sneaky 7, forces its colours and has no zone mask), so they use
+//!   ClassyLady re-pointed at their body ([`Retarget`], ARM-11).
 //!
 //! - **universal** (AlphaConsole universal packs: `1_Diffuse_Skin` art +
 //!   `TrimSheet` logo sheet): the auto-universal esports decals, whose art
@@ -42,6 +44,127 @@ pub struct Donor {
     pub package: &'static str,
     /// Pattern word used in the donor's texture/material names.
     pub pattern: &'static str,
+    /// Cross-body donor: how a donor cooked for another body is pointed at
+    /// this body (see [`Retarget`]). `None` for native donors.
+    pub retarget: Option<&'static Retarget>,
+}
+
+/// Turns a decal cooked for one body into a decal of another body
+/// (`decals::cross_body`): the donor's imports of the source body's
+/// textures and chassis material are moved to the target body's objects,
+/// and `ProductAssetReferenceBody_TA.ProductID` becomes the target body id.
+/// Psyonix's own non-Octane decals carry copies of these objects; ours
+/// import them from the body package (`body_package`), loaded with the car.
+pub struct Retarget {
+    /// Stock package of the target body that exports every object the
+    /// imports move to (checked offline, `docs_rl/cross_body_decals.md`).
+    pub body_package: &'static str,
+    /// `(path in the donor, path in the target body's package)`.
+    pub imports: &'static [(&'static str, &'static str)],
+    /// Donor exports whose names may be dropped (renamed `<Class>_<n>`) to
+    /// make room for the longer target names. Nothing looks them up by name.
+    pub spare_exports: &'static [&'static str],
+}
+
+/// Exports of `skin_octane_classylady` nothing looks up by name: its art and
+/// zone textures (the MICs bind them by object index).
+const CLASSY_LADY_SPARES: &[&str] = &[
+    "Skin_Octane_ClassyLady_RGB_Painted",
+    "Skin_Octane_ClassyLady_Diff",
+    "Skin_Octane_ClassyLady_RGB",
+];
+
+/// ClassyLady's MICs bind `Diffuse`, `BodyMasks` and `CurvaturePack` to the
+/// Octane's body textures, and its `BodySettings` lists the Octane chassis
+/// MIC: each target body gets the objects its own body MIC binds
+/// (`Body_<Body>_MIC` in the body package).
+const VENOM_RETARGET: Retarget = Retarget {
+    body_package: "Body_Venom_SF.upk",
+    imports: &[
+        ("Body_Octane_Textures", "Body_Venom_Textures"),
+        (
+            "Body_Octane_Textures.Pepe_Body_D",
+            "Body_Venom_Textures.Venom_Body00_D",
+        ),
+        (
+            "Body_Octane_Textures.Pepe_Body_BlankSkin",
+            "Body_Venom_Textures.Venom_Body_BlankSkin",
+        ),
+        (
+            "Body_Octane_Textures.Body_Octane_Curvature_New",
+            "Body_Venom_Textures.Body_Venom_Curvature",
+        ),
+        ("Body_Octane", "Body_Venom"),
+        (
+            "Body_Octane.OctaneChassis_MIC",
+            "Body_Venom.VenomChassis_MIC",
+        ),
+    ],
+    spare_exports: CLASSY_LADY_SPARES,
+};
+
+/// Road Hog (codename Rhino): body and chassis objects share the package
+/// `Body_TruckTruck`; the donor's `Body_Octane` import is left unused.
+const ROAD_HOG_RETARGET: Retarget = Retarget {
+    body_package: "Body_Rhino_SF.upk",
+    imports: &[
+        ("Body_Octane_Textures", "Body_TruckTruck"),
+        (
+            "Body_Octane_Textures.Pepe_Body_D",
+            "Body_TruckTruck.Body_TruckTruck_D",
+        ),
+        (
+            "Body_Octane_Textures.Pepe_Body_BlankSkin",
+            "Body_TruckTruck.Body_TruckTruck_BlankSkin",
+        ),
+        (
+            "Body_Octane_Textures.Body_Octane_Curvature_New",
+            "Body_TruckTruck.Body_TruckTruck_Curvature",
+        ),
+        (
+            "Body_Octane.OctaneChassis_MIC",
+            "Body_TruckTruck.Chassis_TruckTruck_MIC",
+        ),
+    ],
+    spare_exports: CLASSY_LADY_SPARES,
+};
+
+/// Esper (codename NeoBike): body textures sit one level deeper, under
+/// `Body_NeoBike.Anim`, so the textures package import becomes the child of
+/// the `Body_Octane` one.
+const ESPER_RETARGET: Retarget = Retarget {
+    body_package: "Body_NeoBike_SF.upk",
+    imports: &[
+        ("Body_Octane", "Body_NeoBike"),
+        ("Body_Octane_Textures", "Body_NeoBike.Anim"),
+        (
+            "Body_Octane_Textures.Pepe_Body_D",
+            "Body_NeoBike.Anim.NeoBike_Car_Body_D",
+        ),
+        (
+            "Body_Octane_Textures.Pepe_Body_BlankSkin",
+            "Body_NeoBike.Anim.NeoBike_Body_BlankSkin_RGB",
+        ),
+        (
+            "Body_Octane_Textures.Body_Octane_Curvature_New",
+            "Body_NeoBike.Anim.NeoBike_Body_Curvature",
+        ),
+        (
+            "Body_Octane.OctaneChassis_MIC",
+            "Body_NeoBike.MIC_Chassis_JJ_NeoBike",
+        ),
+    ],
+    spare_exports: CLASSY_LADY_SPARES,
+};
+
+/// The Octane hybrid donor, re-pointed at another body.
+const fn classy_lady_on(retarget: &'static Retarget) -> Donor {
+    Donor {
+        file: "skin_octane_classylady_SF.upk",
+        package: "skin_octane_classylady",
+        pattern: "ClassyLady",
+        retarget: Some(retarget),
+    }
 }
 
 pub struct TargetSpec {
@@ -89,6 +212,43 @@ const DOMINUS_TARGETS: &[TargetSpec] = &[
 const FENNEC_TARGETS: &[TargetSpec] = &[
     target("fennec-flames", "Flames", "skin_grain_flames", "flames"),
     target("fennec-stripes", "Stripes", "skin_grain_stripes", "stripes"),
+];
+
+const VENOM_TARGETS: &[TargetSpec] = &[
+    target("venom-flames", "Flames", "Skin_Venom_Flames", "Flames"),
+    target("venom-stripes", "Stripes", "Skin_Venom_Stripes", "Stripes"),
+];
+
+const ROAD_HOG_TARGETS: &[TargetSpec] = &[
+    target("roadhog-flames", "Flames", "Skin_Rhino_Flames", "Flames"),
+    target(
+        "roadhog-stripes",
+        "Stripes",
+        "Skin_Rhino_Stripes",
+        "Stripes",
+    ),
+];
+
+/// Esper has no Flames/Stripes: its stock decals, labelled with their
+/// in-game names (the asset names differ). Super F3
+/// (`Skin_NeoBike_FormulaIII`) is left out: its name is longer than the
+/// donor's, and the re-pointed package name would take a slot the body uses.
+const ESPER_TARGETS: &[TargetSpec] = &[
+    target("esper-neo", "Neo", "Skin_NeoBike_Neo", "Neo"),
+    target(
+        "esper-pegasus",
+        "Pegasus",
+        "Skin_NeoBike_Pegasus",
+        "Pegasus",
+    ),
+    target("esper-kaiju", "Kaiju", "Skin_NeoBike_Kaiju", "Kaiju"),
+    target(
+        "esper-mousecat",
+        "Mouse Cat",
+        "Skin_NeoBike_MouseCat",
+        "MouseCat",
+    ),
+    target("esper-shank", "Shank", "Skin_NeoBike_Cutter", "Cutter"),
 ];
 
 const UNIVERSAL_TARGETS: &[TargetSpec] = &[
@@ -158,11 +318,13 @@ pub const DONORS: &[DonorSpec] = &[
             file: "skin_octane_galefire_SF.upk",
             package: "skin_octane_galefire",
             pattern: "GaleFire",
+            retarget: None,
         }),
         hybrid: Some(Donor {
             file: "skin_octane_classylady_SF.upk",
             package: "skin_octane_classylady",
             pattern: "ClassyLady",
+            retarget: None,
         }),
         universal: None,
         targets: OCTANE_TARGETS,
@@ -175,6 +337,7 @@ pub const DONORS: &[DonorSpec] = &[
             file: "skin_musclecar_copystripes_SF.upk",
             package: "skin_musclecar_copystripes",
             pattern: "copystripes",
+            retarget: None,
         }),
         universal: None,
         targets: DOMINUS_TARGETS,
@@ -187,9 +350,34 @@ pub const DONORS: &[DonorSpec] = &[
             file: "skin_grain_bugbite_SF.upk",
             package: "skin_grain_bugbite",
             pattern: "BugBite",
+            retarget: None,
         }),
         universal: None,
         targets: FENNEC_TARGETS,
+    },
+    DonorSpec {
+        body_id: 31,
+        body_name: "Venom",
+        paintable: None,
+        hybrid: Some(classy_lady_on(&VENOM_RETARGET)),
+        universal: None,
+        targets: VENOM_TARGETS,
+    },
+    DonorSpec {
+        body_id: 25,
+        body_name: "Road Hog",
+        paintable: None,
+        hybrid: Some(classy_lady_on(&ROAD_HOG_RETARGET)),
+        universal: None,
+        targets: ROAD_HOG_TARGETS,
+    },
+    DonorSpec {
+        body_id: 1317,
+        body_name: "Esper",
+        paintable: None,
+        hybrid: Some(classy_lady_on(&ESPER_RETARGET)),
+        universal: None,
+        targets: ESPER_TARGETS,
     },
     DonorSpec {
         body_id: -1,
@@ -200,6 +388,7 @@ pub const DONORS: &[DonorSpec] = &[
             file: "skin_autobds_00_SF.upk",
             package: "skin_autobds_00",
             pattern: "autobds",
+            retarget: None,
         }),
         targets: UNIVERSAL_TARGETS,
     },
@@ -321,6 +510,76 @@ mod tests {
                 }
             }
         }
+    }
+
+    /// Cross-body donors (ARM-11): AlphaConsole body ids, package renames
+    /// that pad in place (a re-pointed package name could take a name slot
+    /// the body uses), and import moves that keep the donor's sources.
+    #[test]
+    fn cross_body_donors_are_consistent() {
+        let ids: Vec<(i32, &str)> = DONORS
+            .iter()
+            .filter(|d| d.hybrid.as_ref().is_some_and(|h| h.retarget.is_some()))
+            .map(|d| (d.body_id, d.body_name))
+            .collect();
+        assert_eq!(ids, [(31, "Venom"), (25, "Road Hog"), (1317, "Esper")]);
+        for spec in DONORS {
+            let Some(donor) = spec.hybrid.as_ref() else {
+                continue;
+            };
+            let Some(rt) = donor.retarget else { continue };
+            for t in spec.targets {
+                for r in hybrid_renames(donor, t) {
+                    assert!(
+                        r.target.len() <= r.source.len(),
+                        "{} -> {}",
+                        r.source,
+                        r.target
+                    );
+                }
+            }
+            let mut froms: Vec<&str> = rt.imports.iter().map(|(f, _)| *f).collect();
+            froms.sort_unstable();
+            froms.dedup();
+            assert_eq!(
+                froms.len(),
+                rt.imports.len(),
+                "{}: an import moved twice",
+                spec.body_name
+            );
+            for (from, to) in rt.imports {
+                assert!(from.starts_with("Body_Octane"), "{from}");
+                assert!(!to.contains("Octane"), "{to}");
+                // Every moved texture / material keeps its parent chain in the rules.
+                if let Some((parent, _)) = to.rsplit_once('.') {
+                    assert!(
+                        rt.imports
+                            .iter()
+                            .any(|(_, t)| t.eq_ignore_ascii_case(parent)),
+                        "{}: parent {parent} of {to} is not set up",
+                        spec.body_name
+                    );
+                }
+            }
+            for param_source in [
+                "Body_Octane_Textures.Pepe_Body_D",
+                "Body_Octane_Textures.Pepe_Body_BlankSkin",
+                "Body_Octane_Textures.Body_Octane_Curvature_New",
+                "Body_Octane.OctaneChassis_MIC",
+            ] {
+                assert!(
+                    rt.imports.iter().any(|(f, _)| *f == param_source),
+                    "{param_source}"
+                );
+            }
+        }
+        assert_eq!(body_name(1317), Some("Esper"));
+        assert_eq!(
+            find_target(donor_for(25).unwrap(), None)
+                .unwrap()
+                .file_name(),
+            "Skin_Rhino_Flames_SF.upk"
+        );
     }
 
     #[test]
