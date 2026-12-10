@@ -73,3 +73,56 @@ user picks the variant (original or vN) per install / host.
 4. Copy the previous `src-tauri/src/maps/repair_mappings/vN.json` to
    `v(N+1).json`, add the rules, add it to `repair::mappings()`. Never edit a
    released version: friends with that version must produce the same file.
+
+## Kismet patches (behaviour changes, `maps::kismet`)
+
+Some maps break because the game's behaviour changed, not its assets.
+Found on Eversax Olympics 2 (2026-12-10, build 261031.63733.533021),
+by decompiling `TAGame.upk` bytecode (RL uses a few non-standard tokens:
+`0x19` context takes an extra byte, `0x5e` prefixes null-checked contexts,
+`0x09` assert carries a message and returns a bool):
+
+- **Free Play reset needs a ball.** `PlayerController_TA.PlayerResetTraining`
+  goes through `FreeplayCommands_TA` whenever the player has a
+  `FreeplaySessionManager`. `ActivateFreeplayCommand` starts with
+  `if (!assert(Ball != none)) return;` (`Ball = SoccarGame.GameBalls[0]`,
+  log: `Assertion failed, line 92`). With a ball it calls `ResetTraining`
+  (`GotoGameState(InitialEventState)` + `StartNewRound`: `ResetBalls`,
+  `ResetPlayers` → `DestroyCars` + `RestartPlayer`), the same as the old
+  `Mutator_Freeplay_TA.HandlePlayerResetTraining` path. Without a ball,
+  nothing happens. The manager is not created for the `Workshop` playlist
+  (`Mutator_Freeplay_TA.HandlePlayerAdded`, unless `-EnableWorkshopFreeplayCommands`)
+  or without a playlist, but a Labs swap launched from the Free Play menu
+  has the Free Play playlist.
+- **Respawns ignore a moved `DynamicPlayerStart_TA`.** `Team_Soccar_TA.InitSpawnPoints`
+  builds the spawn lists once (plus mirrored spots), so a car respawns at
+  the load-time spawn, not where Kismet teleported the player start.
+  Checkpoint maps that move their player start and rely on the respawn
+  (reset = back to the challenge start) send the car back to the lobby.
+- `SeqEvent_CarSpawned_TA` still fires on every respawn (during
+  `SpawnCar`/`Possess`, before `MoveToGround`); Kismet runs afterwards.
+
+A patch re-points links between existing Kismet objects (no new object):
+`setOutput` (ops fired by an output, `path#inputIndex`) and `setVariables`
+(variables read by a variable link). Each edit states its `from` links; a
+patch applies only if every edit matches, so it cannot touch another map or
+version. Edited exports change size: following export offsets, inline bulk
+offsets and the thumbnail table are shifted (`kismet::rebuild`). Patches
+live in the mapping (`"kismet": [...]`), after the import rules.
+
+Eversax Olympics 2 (`EverOlympics2.udk`, bakkesplugins #60 v1.2, mapping v2):
+
+1. Respawn at the map's start: the unused `Flick.SeqEvent_CarSpawned_TA_1`
+   (its only link went to a dead `CompareInt`) now fires the unused
+   `Shooting.SeqAct_Teleport_17` (player 0), whose destination is now
+   `DynamicPlayerStart_TA_0`. Every respawn lands where the map put its start,
+   as before.
+2. Always a ball: wherever the map removes every ball and adds none
+   (`AddGameBall` *DestroyAll* with no *Add* after: hub `97→102`, end of
+   challenge `88` "Reset your car…", `5`, `Parkour 95`, `Tube 4/5/82`),
+   `AddGameBall_TA_97` adds one at `PathNode_Dynamic_103` (the Flick ball
+   spot, out of sight of the hub; Flick destroys and respawns its own ball).
+
+Tools used: a Python UDK reader + Kismet graph dump (export props, output
+and variable links, predecessors) and a bytecode lister for TAGame
+functions; keep this approach for other maps.
