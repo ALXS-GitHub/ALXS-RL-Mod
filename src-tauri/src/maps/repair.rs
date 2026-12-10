@@ -23,6 +23,7 @@ use std::sync::OnceLock;
 
 use serde::{Deserialize, Serialize};
 
+use super::kismet;
 use crate::base::error::{AppError, AppResult};
 
 const TAG: u32 = 0x9E2A_83C1;
@@ -47,6 +48,9 @@ pub struct Mapping {
     pub released: String,
     pub game_build: String,
     pub rules: Vec<Rule>,
+    /// Map-specific level script rewiring (see `kismet`).
+    #[serde(default)]
+    pub kismet: Vec<kismet::Patch>,
 }
 
 /// Bundled mappings, oldest first.
@@ -54,10 +58,13 @@ pub fn mappings() -> &'static [Mapping] {
     static ALL: OnceLock<Vec<Mapping>> = OnceLock::new();
     ALL.get_or_init(|| {
         // Invariant: the files are checked in and covered by a test.
-        let mut all: Vec<Mapping> = [include_str!("repair_mappings/v1.json")]
-            .iter()
-            .map(|raw| serde_json::from_str(raw).expect("valid bundled repair mapping"))
-            .collect();
+        let mut all: Vec<Mapping> = [
+            include_str!("repair_mappings/v1.json"),
+            include_str!("repair_mappings/v2.json"),
+        ]
+        .iter()
+        .map(|raw| serde_json::from_str(raw).expect("valid bundled repair mapping"))
+        .collect();
         all.sort_by_key(|m| m.version);
         all
     })
@@ -83,42 +90,42 @@ pub struct Fix {
     pub to: String,
 }
 
-fn bad(msg: impl Into<String>) -> AppError {
+pub(super) fn bad(msg: impl Into<String>) -> AppError {
     AppError::Unsupported(format!("map repair: {}", msg.into()))
 }
 
-fn rd_i32(b: &[u8], pos: usize) -> AppResult<i32> {
+pub(super) fn rd_i32(b: &[u8], pos: usize) -> AppResult<i32> {
     b.get(pos..pos + 4)
         .map(|s| i32::from_le_bytes([s[0], s[1], s[2], s[3]]))
         .ok_or_else(|| bad("truncated package"))
 }
 
-fn wr_i32(b: &mut [u8], pos: usize, v: i32) {
+pub(super) fn wr_i32(b: &mut [u8], pos: usize, v: i32) {
     b[pos..pos + 4].copy_from_slice(&v.to_le_bytes());
 }
 
-fn to_usize(v: i32) -> AppResult<usize> {
+pub(super) fn to_usize(v: i32) -> AppResult<usize> {
     usize::try_from(v).map_err(|_| bad("negative offset"))
 }
 
 /// Positions of the summary fields the repair rewrites.
-struct Summary {
+pub(super) struct Summary {
     total_header: usize,
     counts: usize,
-    depends: usize,
-    import_export_guids: usize,
-    thumbnails: usize,
+    pub(super) depends: usize,
+    pub(super) import_export_guids: usize,
+    pub(super) thumbnails: usize,
     generations: usize,
     generation_count: usize,
     name_count: usize,
     name_offset: usize,
-    export_count: usize,
-    export_offset: usize,
+    pub(super) export_count: usize,
+    pub(super) export_offset: usize,
     import_count: usize,
     import_offset: usize,
 }
 
-fn summary(b: &[u8]) -> AppResult<Summary> {
+pub(super) fn summary(b: &[u8]) -> AppResult<Summary> {
     if rd_i32(b, 0)? as u32 != TAG {
         return Err(bad("not an Unreal package"));
     }
@@ -179,7 +186,7 @@ fn summary(b: &[u8]) -> AppResult<Summary> {
 }
 
 /// Name table: text and the 8 flag bytes of each entry, plus where it ends.
-fn read_names(b: &[u8], s: &Summary) -> AppResult<(Vec<String>, Vec<[u8; 8]>, usize)> {
+pub(super) fn read_names(b: &[u8], s: &Summary) -> AppResult<(Vec<String>, Vec<[u8; 8]>, usize)> {
     let (mut names, mut flags, mut p) =
         (Vec::with_capacity(s.name_count), Vec::new(), s.name_offset);
     for _ in 0..s.name_count {
@@ -209,15 +216,15 @@ fn read_names(b: &[u8], s: &Summary) -> AppResult<(Vec<String>, Vec<[u8; 8]>, us
 }
 
 #[derive(Debug, Clone, Copy)]
-struct Import {
+pub(super) struct Import {
     class_package: i32,
     class_name: i32,
-    outer: i32,
-    name: i32,
+    pub(super) outer: i32,
+    pub(super) name: i32,
     name_number: i32,
 }
 
-fn read_imports(b: &[u8], s: &Summary) -> AppResult<Vec<Import>> {
+pub(super) fn read_imports(b: &[u8], s: &Summary) -> AppResult<Vec<Import>> {
     (0..s.import_count)
         .map(|i| {
             let p = s.import_offset + i * IMPORT_SIZE;
@@ -319,13 +326,26 @@ pub fn preview(header: &[u8], mapping: &Mapping) -> AppResult<Vec<Fix>> {
         names,
         imports: read_imports(header, &s)?,
     };
-    Ok(matching(&tables, mapping)
+    let mut fixes: Vec<Fix> = matching(&tables, mapping)
         .into_iter()
         .map(|(_, r)| Fix {
             from: r.from,
             to: r.to,
         })
-        .collect())
+        .collect();
+    fixes.extend(
+        kismet::candidates(header, &mapping.kismet)?
+            .into_iter()
+            .map(patch_fix),
+    );
+    Ok(fixes)
+}
+
+fn patch_fix(p: &kismet::Patch) -> Fix {
+    Fix {
+        from: format!("Kismet {}", p.id),
+        to: p.label.clone(),
+    }
 }
 
 /// Bytes to read for [`preview`]: the whole header (`TotalHeaderSize`).
@@ -339,9 +359,20 @@ pub struct Repaired {
     pub fixes: Vec<Fix>,
 }
 
-/// Repairs `original` with `mapping`. Deterministic. No fix to apply returns
-/// the original bytes and an empty list.
+/// Repairs `original` with `mapping`: import rules, then Kismet patches.
+/// Deterministic. No fix to apply returns the original bytes and an empty
+/// list.
 pub fn repair(original: &[u8], mapping: &Mapping) -> AppResult<Repaired> {
+    let mut r = repair_imports(original, mapping)?;
+    let (bytes, applied) = kismet::apply(&r.bytes, &mapping.kismet)?;
+    if !applied.is_empty() {
+        r.bytes = bytes;
+        r.fixes.extend(applied.into_iter().map(patch_fix));
+    }
+    Ok(r)
+}
+
+fn repair_imports(original: &[u8], mapping: &Mapping) -> AppResult<Repaired> {
     let s = summary(original)?;
     let (names, flags, names_end) = read_names(original, &s)?;
     let mut t = Tables {
@@ -584,6 +615,7 @@ mod tests {
             released: String::new(),
             game_build: String::new(),
             rules,
+            kismet: Vec::new(),
         }
     }
 

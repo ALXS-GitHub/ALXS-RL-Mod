@@ -7,6 +7,7 @@
 //! session exists at a time (see [`session`]).
 
 pub mod commands;
+pub mod kismet;
 pub mod library;
 pub mod model;
 pub mod repair;
