@@ -18,7 +18,7 @@ import { Tooltip } from "@/components/ui/tooltip";
 import { cn } from "@/lib/cn";
 import { formatBytes, formatRelative } from "@/lib/format";
 import { DEFAULT_TARGET, type MapEntry, targetLabel } from "../api";
-import { localPreview, MapArt } from "./MapArt";
+import { MapArt, mapPreviewSources } from "./MapArt";
 
 interface MapCardProps {
   map: MapEntry;
@@ -70,7 +70,7 @@ export function MapCard({
   onVariant,
 }: MapCardProps) {
   const { t } = useTranslation("maps");
-  const src = localPreview(map.folder, map.previewFile) ?? map.previewUrl;
+  const src = mapPreviewSources(map);
 
   return (
     <GlassCard selected={active} className="group flex flex-col overflow-hidden">

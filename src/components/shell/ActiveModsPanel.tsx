@@ -29,7 +29,7 @@ import { SwapColorBadge } from "@/features/items/components/SwapColorBadge";
 import { SLOT_ICONS } from "@/features/items/constants";
 import { useCatalog, useRestoreSwap, useSwaps } from "@/features/items/queries";
 import { targetLabel } from "@/features/maps/api";
-import { localPreview, MapArt } from "@/features/maps/components/MapArt";
+import { MapArt, mapPreviewSources } from "@/features/maps/components/MapArt";
 import { useDeactivateMap, useMapSession, useMaps } from "@/features/maps/queries";
 import type { Rgb } from "@/features/palette/api";
 import { usePaletteStatus, usePalettes, useRestorePalette } from "@/features/palette/queries";
@@ -235,9 +235,7 @@ function Content({ onClose }: { onClose: () => void }) {
   const session = map.data;
   const maps = useMaps();
   const sessionMap = maps.data?.find((m) => m.id === session?.mapId);
-  const sessionPreview = sessionMap
-    ? (localPreview(sessionMap.folder, sessionMap.previewFile) ?? sessionMap.previewUrl)
-    : null;
+  const sessionPreview = sessionMap ? mapPreviewSources(sessionMap) : null;
 
   return (
     <div className="flex h-full flex-col" style={{ width: OPEN_WIDTH }}>

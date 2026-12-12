@@ -9,7 +9,7 @@ import { Segmented } from "@/components/ui/segmented";
 import { Select } from "@/components/ui/select";
 import { Switch } from "@/components/ui/switch";
 import { DEFAULT_TARGET, LABS_TARGETS, targetLabel } from "@/features/maps/api";
-import { localPreview, MapArt } from "@/features/maps/components/MapArt";
+import { MapArt, mapPreviewSources } from "@/features/maps/components/MapArt";
 import { useMapSession, useMaps } from "@/features/maps/queries";
 import type { MultiStatus } from "../../api";
 import { useHost, useRpOptions } from "../../queries";
@@ -110,7 +110,7 @@ export function HostTab({
               {selected ? (
                 <MapArt
                   name={selected.name}
-                  src={localPreview(selected.folder, selected.previewFile) ?? selected.previewUrl}
+                  src={mapPreviewSources(selected)}
                   className="aspect-[16/9] w-36 shrink-0 overflow-hidden rounded-[6px]"
                 />
               ) : (

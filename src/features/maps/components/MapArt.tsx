@@ -19,18 +19,45 @@ export function localPreview(folder: string, file: string | null): string | null
   return convertFileSrc(`${folder}${sep}${file}`);
 }
 
+interface PreviewFields {
+  folder: string;
+  previewFile: string | null;
+  previewUrl: string | null;
+}
+
+/**
+ * Cover candidates of a library map, best first: the local file, then the
+ * remote banner. [`MapArt`] moves to the next one when an image fails, so a
+ * local file the webview cannot load still shows the banner when there is one.
+ */
+export function mapPreviewSources(map: PreviewFields): (string | null)[] {
+  return [localPreview(map.folder, map.previewFile), map.previewUrl];
+}
+
+/** First candidate URL that has not failed yet (`null` entries are skipped). */
+export function pickPreview(
+  src: string | null | readonly (string | null)[],
+  failed: ReadonlySet<string>,
+): string | null {
+  const candidates = Array.isArray(src) ? src : [src];
+  return candidates.find((u): u is string => !!u && !failed.has(u)) ?? null;
+}
+
 interface MapArtProps {
   name: string;
-  src: string | null;
+  /** One image or several candidates, best first (`null` entries are skipped). */
+  src: string | null | readonly (string | null)[];
   className?: string;
 }
 
 /**
- * Map cover: the real preview when there is one, otherwise a deterministic
+ * Map cover: the first candidate image that loads, otherwise a deterministic
  * neutral tile with the name's initials (faint hue derived from the name).
  */
 export function MapArt({ name, src, className }: MapArtProps) {
-  const [failed, setFailed] = useState(false);
+  // Failures are remembered per URL, so new candidates are always tried.
+  const [failed, setFailed] = useState<ReadonlySet<string>>(() => new Set());
+  const current = pickPreview(src, failed);
   const h = hash(name);
   const hueA = h % 360;
   const initials = name
@@ -42,14 +69,15 @@ export function MapArt({ name, src, className }: MapArtProps) {
 
   return (
     <div className={cn("relative overflow-hidden bg-bg-elevated", className)}>
-      {src && !failed ? (
+      {current ? (
         <>
           <img
-            src={src}
+            key={current}
+            src={current}
             alt=""
             loading="lazy"
             draggable={false}
-            onError={() => setFailed(true)}
+            onError={() => setFailed((prev) => new Set(prev).add(current))}
             className="absolute inset-0 h-full w-full object-cover"
           />
           {/* Legibility scrim for the title drawn over a real screenshot. */}

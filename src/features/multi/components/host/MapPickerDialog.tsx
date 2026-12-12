@@ -4,7 +4,7 @@ import { useTranslation } from "react-i18next";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
 import { SearchInput } from "@/components/ui/input";
 import type { MapEntry } from "@/features/maps/api";
-import { localPreview, MapArt } from "@/features/maps/components/MapArt";
+import { MapArt, mapPreviewSources } from "@/features/maps/components/MapArt";
 import { cn } from "@/lib/cn";
 
 /** Library maps as a grid of greyed thumbnails: click one to pick it. */
@@ -56,7 +56,7 @@ export function MapPickerDialog({
                   >
                     <MapArt
                       name={m.name}
-                      src={localPreview(m.folder, m.previewFile) ?? m.previewUrl}
+                      src={mapPreviewSources(m)}
                       className={cn(
                         "aspect-[16/9] w-full transition-[filter] duration-200",
                         selected
