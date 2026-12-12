@@ -28,7 +28,15 @@ pub enum Purpose {
     Keys,
 }
 
-const MAP_HOSTS: &[&str] = &["bakkesplugins.com", "lethamyr.com", "rocketleaguemaps.us"];
+/// Lethamyr hosts his files on Google Drive: `/maps/{id}/download` redirects
+/// to `drive.google.com`, which serves them from `drive.usercontent.google.com`.
+const MAP_HOSTS: &[&str] = &[
+    "bakkesplugins.com",
+    "lethamyr.com",
+    "rocketleaguemaps.us",
+    "drive.google.com",
+    "drive.usercontent.google.com",
+];
 /// AlphaConsole's library (pages + `s3.` file bucket) and RL-Designer's
 /// GitHub repo (raw files; `market::rl_designer` also pins the path).
 const MARKET_HOSTS: &[&str] = &["alphaconsole.io", "raw.githubusercontent.com"];
@@ -101,10 +109,9 @@ pub fn ensure_allowed(raw: &str, purpose: Purpose) -> AppResult<Url> {
     Ok(url)
 }
 
-/// Shared HTTP client: rustls, timeouts, no redirects to other hosts
-/// (redirects are re-validated against the same purpose).
-pub fn http_client(purpose: Purpose) -> AppResult<reqwest::Client> {
-    let policy = reqwest::redirect::Policy::custom(move |attempt| {
+/// Redirects are followed only to hosts allowed for the same purpose.
+fn redirect_policy(purpose: Purpose) -> reqwest::redirect::Policy {
+    reqwest::redirect::Policy::custom(move |attempt| {
         if attempt.previous().len() > 5 {
             return attempt.error("too many redirects");
         }
@@ -112,14 +119,56 @@ pub fn http_client(purpose: Purpose) -> AppResult<reqwest::Client> {
             Ok(_) => attempt.follow(),
             Err(_) => attempt.stop(),
         }
-    });
+    })
+}
+
+/// Shared HTTP client: rustls, timeouts, no redirects to other hosts
+/// (redirects are re-validated against the same purpose).
+pub fn http_client(purpose: Purpose) -> AppResult<reqwest::Client> {
     reqwest::Client::builder()
         .user_agent(USER_AGENT)
         .connect_timeout(Duration::from_secs(10))
         .timeout(Duration::from_secs(120))
-        .redirect(policy)
+        .redirect(redirect_policy(purpose))
         .build()
         .map_err(AppError::from)
+}
+
+/// Client for large file downloads: same policy as [`http_client`], but a
+/// stall timeout instead of a total one (a 300 MB map can take minutes).
+pub fn download_client(purpose: Purpose) -> AppResult<reqwest::Client> {
+    reqwest::Client::builder()
+        .user_agent(USER_AGENT)
+        .connect_timeout(Duration::from_secs(10))
+        .read_timeout(Duration::from_secs(60))
+        .redirect(redirect_policy(purpose))
+        .build()
+        .map_err(AppError::from)
+}
+
+/// The `Location` a URL redirects to, without following it: validated
+/// against `purpose`, `None` when the answer is not a redirect. For download
+/// links that need rewriting before use (Google Drive confirmation).
+pub async fn redirect_target(url: Url, purpose: Purpose) -> AppResult<Option<Url>> {
+    let client = reqwest::Client::builder()
+        .user_agent(USER_AGENT)
+        .connect_timeout(Duration::from_secs(10))
+        .timeout(Duration::from_secs(30))
+        .redirect(reqwest::redirect::Policy::none())
+        .build()?;
+    let resp = client.get(url.clone()).send().await?;
+    if !resp.status().is_redirection() {
+        return Ok(None);
+    }
+    let location = resp
+        .headers()
+        .get(reqwest::header::LOCATION)
+        .and_then(|v| v.to_str().ok())
+        .ok_or_else(|| AppError::Network("redirect without a location".into()))?;
+    let target = url
+        .join(location)
+        .map_err(|e| AppError::Network(format!("bad redirect {location}: {e}")))?;
+    ensure_allowed(target.as_str(), purpose).map(Some)
 }
 
 #[cfg(test)]
@@ -130,6 +179,12 @@ mod tests {
     fn accepts_allowlisted_https() {
         assert!(ensure_allowed("https://bakkesplugins.com/maps", Purpose::Maps).is_ok());
         assert!(ensure_allowed("https://cdn.bakkesplugins.com/x.zip", Purpose::Maps).is_ok());
+        assert!(ensure_allowed("https://drive.google.com/uc?id=x", Purpose::Maps).is_ok());
+        assert!(ensure_allowed(
+            "https://drive.usercontent.google.com/download?id=x",
+            Purpose::Maps
+        )
+        .is_ok());
     }
 
     #[test]
@@ -139,6 +194,10 @@ mod tests {
         assert!(ensure_allowed("https://127.0.0.1/", Purpose::Maps).is_err());
         assert!(ensure_allowed("https://u:p@bakkesplugins.com", Purpose::Maps).is_err());
         assert!(ensure_allowed("https://api.tracker.gg/x", Purpose::Maps).is_err());
+        // Drive only, not the rest of Google.
+        assert!(ensure_allowed("https://google.com/", Purpose::Maps).is_err());
+        assert!(ensure_allowed("https://docs.google.com/x", Purpose::Maps).is_err());
+        assert!(ensure_allowed("https://drive.google.com/x", Purpose::Market).is_err());
         #[cfg(not(feature = "personal"))]
         assert!(ensure_allowed("https://tracker.gg/x", Purpose::Browse).is_err());
         assert!(

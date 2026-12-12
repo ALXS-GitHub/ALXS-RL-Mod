@@ -367,10 +367,17 @@ failures: {feature, message}[], checkedAt: RFC3339 }`, emitted on
   spawn the no-EAC exe. `game::watcher` detects EAC from the
   `RocketLeague_EAC.exe` bootstrap or the `EasyAntiCheat_EOS.exe` service
   (the protected game itself is named `RocketLeague.exe`).
-- **Lethamyr** is browse-only: its downloads redirect to Google Drive,
-  which is not on the allowlist. Downloads come from bakkesplugins; the
-  SHA-256 the API publishes (`fileHash`) is that of the map package inside
-  the zip (`fileName`), so it is checked after extraction.
+- **Map downloads.** bakkesplugins: the SHA-256 the API publishes
+  (`fileHash`) is that of the map package inside the zip (`fileName`), so it
+  is checked after extraction. Lethamyr: `/maps/{id}/download` redirects to
+  Google Drive (`drive.google.com` and `drive.usercontent.google.com` are on
+  the `Maps` allowlist, nothing else of Google); `security::redirect_target`
+  reads that redirect and the file is fetched from the direct Drive URL
+  (`confirm=t`, past the virus-scan page of big files). No hash is published
+  there. A bakkesplugins listing without any file (several Lethamyr maps
+  were re-listed that way) falls back to the Lethamyr map with the same
+  normalised title. Downloads use `security::download_client` (stall
+  timeout, no total timeout).
 - **Paint** is not offered on swaps: no painted package variants exist on
   disk (the game applies paint at runtime from the owned item).
 - **Custom decals** live in the app's library (`%LOCALAPPDATA%\ALXS-RL-Mod\decals\library`,

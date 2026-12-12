@@ -73,7 +73,7 @@
   },
   "browse": {
     "search": "Search BakkesPlugins",
-    "searchPage": "Filter this page",
+    "searchLethamyr": "Search Lethamyr's maps",
     "previous": "Previous page",
     "next": "Next page",
     "page": "Page {{page}}",
@@ -84,7 +84,7 @@
     "showInLibrary": "Show in library",
     "unknownAuthor": "Unknown author",
     "externalHint": "Download in your browser, then drop the file here.",
-    "lethamyrNote": "Lethamyr hosts its files on Google Drive, which this app does not download from. Open a map page, download it in your browser, then drag the file into this window.",
+    "lethamyrNote": "Lethamyr's files are on Google Drive. A few of his links are dead: if a download fails, open the map page.",
     "empty": "No maps found",
     "downloads_one": "{{value}} download",
     "downloads_other": "{{value}} downloads",

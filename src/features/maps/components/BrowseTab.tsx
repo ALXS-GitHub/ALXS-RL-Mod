@@ -177,7 +177,7 @@ export function BrowseTab({ onShowLibrary }: { onShowLibrary: () => void }) {
         <SearchInput
           value={query}
           onValueChange={setQuery}
-          placeholder={source === "lethamyr" ? t("browse.searchPage") : t("browse.search")}
+          placeholder={source === "lethamyr" ? t("browse.searchLethamyr") : t("browse.search")}
           className="w-full max-w-sm"
         />
         {source === "bakkesPlugins" ? (
