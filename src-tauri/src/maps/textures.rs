@@ -17,7 +17,7 @@ use serde::Serialize;
 use tauri::AppHandle;
 
 use crate::base::error::{AppError, AppResult};
-use crate::base::security::{http_client, Purpose};
+use crate::base::security::{download_client, Purpose};
 use crate::game::writer::{self, EntryState, Owner, Placement};
 use crate::game::{install, ReapplyOutcome};
 use crate::maps::model::DownloadPhase;
@@ -138,7 +138,7 @@ pub async fn install(app: &AppHandle) -> AppResult<TexturesStatus> {
     let zip_path = staging.join("textures.zip");
 
     let result: AppResult<()> = async {
-        let mut resp = http_client(Purpose::Maps)?.get(file.url).send().await?;
+        let mut resp = download_client(Purpose::Maps)?.get(file.url).send().await?;
         if !resp.status().is_success() {
             return Err(AppError::Network(format!(
                 "download answered HTTP {}",
