@@ -15,6 +15,10 @@ use crate::maps::model::{
 };
 use crate::maps::repair;
 
+/// Names a map using Map Expansion Plugin carries: the remote event the
+/// plugin fires once loaded, and the variable it reads commands from.
+const MAP_EXPANSION_NAMES: &[&str] = &["MEPLoaded", "mepcommand"];
+
 /// Hard cap on a single extracted package (a map is < 1 GB in practice).
 const MAX_PACKAGE_BYTES: u64 = 2 * 1024 * 1024 * 1024;
 /// `jfif` is plain JPEG (Workshop downloads use it); copied as `.jpg`.
@@ -157,6 +161,26 @@ fn read_entry(dir: &Path) -> Option<MapEntry> {
         if entry.preferred_variant == ORIGINAL {
             entry.preferred_variant = v;
             let _ = fsx::write_json(&dir.join(ENTRY_FILE), &entry);
+        }
+    }
+    if entry.map_expansion.is_none() {
+        entry.folder = dir.to_string_lossy().into_owned();
+        let found = match original_header(&entry)
+            .and_then(|h| repair::has_any_name(&h, MAP_EXPANSION_NAMES))
+        {
+            Ok(found) => Some(found),
+            // Cooked package (encrypted header): not an editor map.
+            Err(AppError::Unsupported(_)) => Some(false),
+            Err(err) => {
+                tracing::warn!(?dir, %err, "could not read the map header");
+                None
+            }
+        };
+        if found.is_some() {
+            entry.map_expansion = found;
+            if let Err(err) = fsx::write_json(&dir.join(ENTRY_FILE), &entry) {
+                tracing::warn!(?dir, %err, "could not save the map's save-plugin flag");
+            }
         }
     }
     entry.repairs = read_repairs(dir);
@@ -345,6 +369,7 @@ pub fn finalize_staging(
         folder: String::new(),
         repairs: Vec::new(),
         preferred_variant: ORIGINAL,
+        map_expansion: None,
     };
     save(&entry)?;
     get(&id)

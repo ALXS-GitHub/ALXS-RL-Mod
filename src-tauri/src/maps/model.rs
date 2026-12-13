@@ -8,6 +8,8 @@
 use chrono::{DateTime, Utc};
 use serde::{Deserialize, Serialize};
 
+use crate::multi::session::LaunchIssue;
+
 /// Labs arenas a custom map can replace. The first one is the community
 /// default (least likely to be picked by online playlists).
 pub const LABS_TARGETS: &[&str] = &[
@@ -137,6 +139,11 @@ pub struct MapEntry {
     /// repaired with mapping vN.
     #[serde(default)]
     pub preferred_variant: u32,
+    /// The map saves its progress through BakkesMod's Map Expansion Plugin
+    /// (MEP): it only works in a game started without anti-cheat, with
+    /// BakkesMod. Read from the package once, then kept in `map.json`.
+    #[serde(default)]
+    pub map_expansion: Option<bool>,
 }
 
 /// Map variant: [`ORIGINAL`] or a repair mapping version.
@@ -227,6 +234,26 @@ pub struct MapSession {
     /// Variant installed (0 = original, N = repaired with mapping vN).
     #[serde(default)]
     pub variant: u32,
+}
+
+/// Result of "play offline".
+#[derive(Debug, Clone, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct OfflinePlay {
+    pub session: MapSession,
+    /// Set for maps that save through Map Expansion Plugin
+    /// ([`MapEntry::map_expansion`]): BakkesMod is started with the game.
+    pub save_plugin: Option<SavePluginStart>,
+}
+
+#[derive(Debug, Clone, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct SavePluginStart {
+    /// `MapExpansionPlugin.dll` is in BakkesMod's plugins folder. When it is
+    /// not, BakkesMod is not started (progress could not be saved anyway).
+    pub plugin_installed: bool,
+    /// BakkesMod could not be started.
+    pub issue: Option<LaunchIssue>,
 }
 
 #[derive(Debug, Clone, Serialize)]
@@ -364,6 +391,7 @@ pub fn migrate_legacy_meta(
         folder: String::new(),
         repairs: Vec::new(),
         preferred_variant: 0,
+        map_expansion: None,
     })
 }
 

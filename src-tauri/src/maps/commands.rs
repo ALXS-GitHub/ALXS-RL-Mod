@@ -5,10 +5,14 @@ use std::path::PathBuf;
 use tauri::AppHandle;
 
 use crate::base::error::{AppError, AppResult};
-use crate::extras::launch;
+use crate::extras::{bakkes, launch};
 use crate::game::install;
-use crate::maps::model::{BrowseResult, MapEntry, MapPatch, MapSession, MapSort, RemoteSource};
+use crate::maps::model::{
+    BrowseResult, MapEntry, MapPatch, MapSession, MapSort, OfflinePlay, RemoteSource,
+    SavePluginStart,
+};
 use crate::maps::{library, repair, session, sources, textures};
+use crate::multi;
 
 async fn blocking<T: Send + 'static>(
     f: impl FnOnce() -> AppResult<T> + Send + 'static,
@@ -201,19 +205,48 @@ pub async fn maps_textures_remove(app: AppHandle) -> AppResult<textures::Texture
 /// Installs the map, starts the game without EAC (Epic: brings the Epic
 /// launcher forward, the user picks "Launch without Anti-Cheat") and
 /// restores the stock arena when the game exits (if enabled in settings).
+/// A map that saves through Map Expansion Plugin also gets BakkesMod's
+/// injector (the app never injects anything itself).
 #[tauri::command]
 pub async fn maps_play_offline(
     app: AppHandle,
     id: String,
     variant: Option<u32>,
-) -> AppResult<MapSession> {
+) -> AppResult<OfflinePlay> {
     let rl = install::current_install(&app)?;
+    let lookup = id.clone();
+    let entry = blocking(move || library::get(&lookup)).await?;
     let session = session::activate(&app, &id, None, true, variant).await?;
+    let save_plugin = (entry.map_expansion == Some(true)).then(|| start_save_plugin(&app));
     if let Err(err) = launch::start_no_eac(&app, &rl) {
         // The map stays installed: the user can start the game manually.
         tracing::warn!(%err, "offline launch failed after activation");
         return Err(err);
     }
     session::watch_offline_session(app, session.map_id.clone());
-    Ok(session)
+    Ok(OfflinePlay {
+        session,
+        save_plugin,
+    })
+}
+
+/// BakkesMod plugin a map's progress save goes through.
+const SAVE_PLUGIN: &str = "MapExpansionPlugin";
+
+/// Starts BakkesMod's injector (it waits for the no-EAC game) when the
+/// save plugin is installed.
+fn start_save_plugin(app: &AppHandle) -> SavePluginStart {
+    let plugin_installed = bakkes::status()
+        .plugins
+        .iter()
+        .any(|p| p.name.eq_ignore_ascii_case(SAVE_PLUGIN));
+    let issue = if !plugin_installed || multi::bakkes_cfg::injector_running() {
+        None
+    } else {
+        multi::session::start_injector(app)
+    };
+    SavePluginStart {
+        plugin_installed,
+        issue,
+    }
 }

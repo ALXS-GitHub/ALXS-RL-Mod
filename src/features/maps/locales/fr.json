@@ -55,7 +55,10 @@
     "swapped": "Swappée",
     "playOfflineHint": "Swapper et lancer le jeu hors ligne, sans EAC",
     "playOfflineRunning": "Le jeu est déjà lancé",
-    "replacesHint": "Arène Labs que cette map remplace (modifiable dans Modifier)"
+    "replacesHint": "Arène Labs que cette map remplace (modifiable dans Modifier)",
+    "savePlugin": "Sauvegarde via BakkesMod",
+    "savePluginHint": "Cette map sauvegarde ta progression avec le plugin Map Expansion de BakkesMod. La sauvegarde ne marche qu'avec Jouer hors ligne (BakkesMod démarre avec le jeu) ; après un Swap avec l'anti-triche, la progression n'est pas sauvegardée.",
+    "playOfflineSaveHint": "Swapper, lancer le jeu hors ligne sans EAC, et BakkesMod pour que la map sauvegarde ta progression"
   },
   "edit": {
     "title": "Modifier la map",
@@ -115,7 +118,10 @@
     "installedLive": "{{name}} est en place",
     "restoredLive": "L'arène d'origine est revenue",
     "liveHint": "Charge l'arène Labs depuis l'Entraînement libre pour y jouer.",
-    "launchedEpicHint": "Dans Epic Games Launcher, cliquez sur ⋯ à côté de Rocket League, puis « Lancer sans Anti-Cheat ». L'arène d'origine revient quand vous fermez le jeu."
+    "launchedEpicHint": "Dans Epic Games Launcher, cliquez sur ⋯ à côté de Rocket League, puis « Lancer sans Anti-Cheat ». L'arène d'origine revient quand vous fermez le jeu.",
+    "saveBakkesStarted": "BakkesMod démarre : ta progression dans cette map est sauvegardée par Map Expansion Plugin.",
+    "saveBakkesFailed": "Impossible de lancer BakkesMod : lance-le toi-même avant de charger la map, sinon ta progression ne sera pas sauvegardée.",
+    "savePluginMissing": "Map Expansion Plugin n'est pas installé dans BakkesMod : installe-le depuis le gestionnaire de plugins de BakkesMod, sinon ta progression ne sera pas sauvegardée."
   },
   "textures": {
     "title": "Textures des maps custom",

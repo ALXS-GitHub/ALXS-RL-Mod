@@ -136,13 +136,18 @@ export function LibraryTab({ onImport }: { onImport: () => void }) {
                 busy={busyId === map.id}
                 onPlay={() =>
                   playOffline.mutate(map.id, {
-                    onSuccess: () =>
+                    onSuccess: ({ savePlugin }) => {
                       notify.success(
                         t("toast.launched", { name: map.name }),
                         game?.install?.source === "epic"
                           ? t("toast.launchedEpicHint")
                           : t("toast.launchedHint"),
-                      ),
+                      );
+                      if (!savePlugin) return;
+                      if (!savePlugin.pluginInstalled) notify.info(t("toast.savePluginMissing"));
+                      else if (savePlugin.issue) notify.info(t("toast.saveBakkesFailed"));
+                      else notify.info(t("toast.saveBakkesStarted"));
+                    },
                   })
                 }
                 onInstall={() =>

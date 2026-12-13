@@ -5,6 +5,7 @@ import {
   Gamepad2,
   Pencil,
   Repeat,
+  Save,
   Star,
   Trash2,
   Wrench,
@@ -129,6 +130,12 @@ export function MapCard({
             <ArrowRightLeft />
             {targetLabel(activeTarget ?? map.preferredTarget ?? DEFAULT_TARGET)}
           </Badge>
+          {map.mapExpansion ? (
+            <Badge tone="info" title={t("card.savePluginHint")}>
+              <Save />
+              {t("card.savePlugin")}
+            </Badge>
+          ) : null}
           {map.tags.slice(0, 3).map((tag) => (
             <Badge key={tag}>{tag}</Badge>
           ))}
@@ -170,7 +177,15 @@ export function MapCard({
               </Button>
             </span>
           </Tooltip>
-          <Tooltip content={gameRunning ? t("card.playOfflineRunning") : t("card.playOfflineHint")}>
+          <Tooltip
+            content={
+              gameRunning
+                ? t("card.playOfflineRunning")
+                : map.mapExpansion
+                  ? t("card.playOfflineSaveHint")
+                  : t("card.playOfflineHint")
+            }
+          >
             <span>
               <Button
                 size="icon-sm"

@@ -102,7 +102,7 @@ export const PHASES = [
 export const phaseSchema = z.enum(PHASES);
 export type Phase = z.infer<typeof phaseSchema>;
 
-const launchIssueSchema = z.discriminatedUnion("kind", [
+export const launchIssueSchema = z.discriminatedUnion("kind", [
   z.object({ kind: z.literal("bakkesBlocked"), smartAppControl: z.boolean() }),
   z.object({ kind: z.literal("bakkesMissing") }),
   z.object({ kind: z.literal("bakkesFailed"), detail: z.string() }),

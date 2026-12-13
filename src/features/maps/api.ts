@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { launchIssueSchema } from "@/features/multi/api";
 import { call, callVoid } from "@/lib/ipc";
 
 // Mirrors src-tauri/src/maps/model.rs
@@ -105,6 +106,8 @@ export const mapEntrySchema = z.object({
   repairs: z.array(repairInfoSchema).default([]),
   /** Variant installed by default: 0 = original, N = repaired with mapping vN. */
   preferredVariant: z.number().default(0),
+  /** Saves its progress through BakkesMod's Map Expansion Plugin (null: not read yet). */
+  mapExpansion: z.boolean().nullable().default(null),
 });
 export type MapEntry = z.infer<typeof mapEntrySchema>;
 
@@ -118,6 +121,18 @@ export const mapSessionSchema = z.object({
   variant: z.number().default(0),
 });
 export type MapSession = z.infer<typeof mapSessionSchema>;
+
+export const offlinePlaySchema = z.object({
+  session: mapSessionSchema,
+  /** Set for maps that save through Map Expansion Plugin: BakkesMod starts with the game. */
+  savePlugin: z
+    .object({
+      pluginInstalled: z.boolean(),
+      issue: launchIssueSchema.nullable(),
+    })
+    .nullable(),
+});
+export type OfflinePlay = z.infer<typeof offlinePlaySchema>;
 
 export const remoteMapSchema = z.object({
   source: remoteSourceSchema,
@@ -198,7 +213,8 @@ export const mapsApi = {
     call("maps_activate", { id, target, variant }, mapSessionSchema),
   deactivate: () => callVoid("maps_deactivate"),
   session: () => call("maps_session", {}, mapSessionSchema.nullable()),
-  playOffline: (id: string, variant?: number) => call("maps_play_offline", { id, variant }, mapSessionSchema),
+  playOffline: (id: string, variant?: number) =>
+    call("maps_play_offline", { id, variant }, offlinePlaySchema),
 };
 
 /** 0 = the original package, N = the copy repaired with mapping vN. */

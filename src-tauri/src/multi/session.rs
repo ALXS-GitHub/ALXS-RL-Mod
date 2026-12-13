@@ -513,7 +513,7 @@ fn add_issue(app: &AppHandle, id: &str, issue: LaunchIssue) {
 /// for another reason than application control (e.g. "run as administrator"
 /// set on the exe: error 740), retried through the shell, which handles
 /// elevation. Returns the issue to show when it did not start.
-fn start_injector(app: &AppHandle) -> Option<LaunchIssue> {
+pub fn start_injector(app: &AppHandle) -> Option<LaunchIssue> {
     let Some(path) = bakkes_cfg::injector_path() else {
         return Some(LaunchIssue::BakkesMissing);
     };

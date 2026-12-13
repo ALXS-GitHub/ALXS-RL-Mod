@@ -55,7 +55,10 @@
     "swapped": "Swapped",
     "playOfflineHint": "Swap and start the game offline, without EAC",
     "playOfflineRunning": "The game is already running",
-    "replacesHint": "Labs arena this map replaces (change it in Edit)"
+    "replacesHint": "Labs arena this map replaces (change it in Edit)",
+    "savePlugin": "Saves with BakkesMod",
+    "savePluginHint": "This map saves its progress through BakkesMod's Map Expansion Plugin. Saving only works with Play offline (BakkesMod starts with the game); after a Swap with anti-cheat, progress is not saved.",
+    "playOfflineSaveHint": "Swap, start the game offline without EAC, and BakkesMod so the map saves your progress"
   },
   "edit": {
     "title": "Edit map",
@@ -115,7 +118,10 @@
     "installedLive": "{{name}} is in place",
     "restoredLive": "Stock arena is back",
     "liveHint": "Load the Labs arena from Free Play to play it.",
-    "launchedEpicHint": "In the Epic Games Launcher, click ⋯ next to Rocket League, then \"Launch without Anti-Cheat\". The stock arena comes back when you close the game."
+    "launchedEpicHint": "In the Epic Games Launcher, click ⋯ next to Rocket League, then \"Launch without Anti-Cheat\". The stock arena comes back when you close the game.",
+    "saveBakkesStarted": "BakkesMod is starting: your progress in this map is saved by Map Expansion Plugin.",
+    "saveBakkesFailed": "BakkesMod could not be started: start it yourself before loading the map, or your progress will not be saved.",
+    "savePluginMissing": "Map Expansion Plugin is not installed in BakkesMod: install it from BakkesMod's plugin manager, or your progress will not be saved."
   },
   "textures": {
     "title": "Custom map textures",
