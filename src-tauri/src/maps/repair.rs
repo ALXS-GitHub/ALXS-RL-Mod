@@ -61,6 +61,7 @@ pub fn mappings() -> &'static [Mapping] {
         let mut all: Vec<Mapping> = [
             include_str!("repair_mappings/v1.json"),
             include_str!("repair_mappings/v2.json"),
+            include_str!("repair_mappings/v3.json"),
         ]
         .iter()
         .map(|raw| serde_json::from_str(raw).expect("valid bundled repair mapping"))
@@ -346,6 +347,15 @@ fn patch_fix(p: &kismet::Patch) -> Fix {
         from: format!("Kismet {}", p.id),
         to: p.label.clone(),
     }
+}
+
+/// Whether the package's name table holds one of `wanted` (any case).
+pub fn has_any_name(header: &[u8], wanted: &[&str]) -> AppResult<bool> {
+    let s = summary(header)?;
+    let (names, _, _) = read_names(header, &s)?;
+    Ok(names
+        .iter()
+        .any(|n| wanted.iter().any(|w| n.eq_ignore_ascii_case(w))))
 }
 
 /// Bytes to read for [`preview`]: the whole header (`TotalHeaderSize`).
