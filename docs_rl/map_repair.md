@@ -73,6 +73,9 @@ user picks the variant (original or vN) per install / host.
 4. Copy the previous `src-tauri/src/maps/repair_mappings/vN.json` to
    `v(N+1).json`, add the rules, add it to `repair::mappings()`. Never edit a
    released version: friends with that version must produce the same file.
+5. Check a map end to end: `cargo run --release --example map_repair_check -- <map.upk> <N> <out.upk>`
+   prints the fixes and writes the repaired package (dump its Kismet to
+   verify the patched links).
 
 ## Kismet patches (behaviour changes, `maps::kismet`)
 
@@ -103,8 +106,10 @@ by decompiling `TAGame.upk` bytecode (RL uses a few non-standard tokens:
   `SpawnCar`/`Possess`, before `MoveToGround`); Kismet runs afterwards.
 
 A patch re-points links between existing Kismet objects (no new object):
-`setOutput` (ops fired by an output, `path#inputIndex`) and `setVariables`
-(variables read by a variable link). Each edit states its `from` links; a
+`setOutput` (ops fired by an output, `path#inputIndex`), `setVariables`
+(variables read by a variable link) and `setObject` (the actor a
+`SeqVar_Object` holds, `ObjValue`, inserted when the variable is empty;
+`from` is `""` then). Each edit states its `from` links; a
 patch applies only if every edit matches, so it cannot touch another map or
 version. Edited exports change size: following export offsets, inline bulk
 offsets and the thumbnail table are shifted (`kismet::rebuild`). Patches
@@ -122,6 +127,41 @@ Eversax Olympics 2 (`EverOlympics2.udk`, bakkesplugins #60 v1.2, mapping v2):
    challenge `88` "Reset your car…", `5`, `Parkour 95`, `Tube 4/5/82`),
    `AddGameBall_TA_97` adds one at `PathNode_Dynamic_103` (the Flick ball
    spot, out of sight of the hub; Flick destroys and respawns its own ball).
+
+Immortals Progressive Island (`IPI`, Lethamyr, 2024-10, mapping v3):
+
+- Every car spawn runs `SeqEvent_CarSpawned_TA_0` → `SeqAct_AttachToActor_0`
+  → `SeqAct_AddGameBall_TA_4` *DestroyAll*: no ball outside a challenge, so
+  every Free Play reset hit the assert (`Launch.log` 2026-12-13). Same for
+  the other *DestroyAll* (`_2`, `_9`, `_21`).
+- Patch: the dead `SeqAct_AddGameBall_TA_28` (asleep, `bWake` 0, its *Added*
+  link to the dead Wake `_24` cut) adds a ball at `TriggerVolume_292`
+  (0, 0, -17976): under the hub (player start Z ≈ -6600), no Kismet event on
+  that volume. Fired by the unused `SeqEvent_LevelLoaded_3` and after each
+  *DestroyAll*. A reset then destroys every ball, spawns one (no Pylon: field
+  centre), respawns the car, whose spawn destroys it and re-adds the hidden
+  one; the map's `OnSpawn` remote event puts the car back in the current
+  challenge as before.
+- Positions: actor `Location` follows a state frame in actor exports; scan
+  for the first tagged property instead of skipping 4 bytes.
+- Not changed: `IPI_World_Support.physmats.StickyWalls` (9 interp actors) is
+  not shipped with the map (Lethamyr's editor package), so it never loaded
+  for players either. `PhysicalMaterials.Collision_Sticky` (Startup) would be
+  the stock equivalent if it is ever wanted.
+
+### Map Expansion Plugin (progress saves)
+
+IPI and Immortals Progressive Tower (Lethamyr) save through BakkesMod's **Map Expansion
+Plugin** (MEP): the plugin fires the remote event `MEPLoaded`, the map writes
+commands in the named string `mepcommand` (`loaddata IPIData4`,
+`savedata FirstTime?,TotalStars,… IPIData3`) and the plugin reads/writes the
+named Kismet variables to `%APPDATA%\bakkesmod\bakkesmod\data\expansion\<name>.data`
+(text blocks `{ KismetVar:<name> Type:Bool|Int|String Value:<v> }`).
+`bmcommand` is the same for BakkesMod console commands (`boost set amount 0`).
+Nothing in the game can persist Kismet state, so saving needs BakkesMod:
+verified 2026-12-10 that BakkesMod (injector 33, API 95) and MEP still load in
+a no-EAC game and fire `MEPLoaded` on a Labs swap. The app starts BakkesMod
+with "Play offline" for such maps (`MapEntry.map_expansion`).
 
 Tools used: a Python UDK reader + Kismet graph dump (export props, output
 and variable links, predecessors) and a bytecode lister for TAGame
